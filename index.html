@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Our Trip">
+<meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noindex, nofollow">
+<title>Our Trip</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<style>
+:root{--navy:#17406b;--mag:#b8174f;--pink:#fbe8ef;--blue:#eef3f9;--ink:#14171c;--gray:#5b6470;--line:#e7e7ea;--card:#f4f4f6;--bg:#fff;--ok:#2f8f5b}
+@media (prefers-color-scheme:dark){:root{--navy:#8db4e2;--mag:#ff7aa2;--pink:#3a1424;--blue:#1c2a3b;--ink:#f2f3f5;--gray:#a3abb6;--line:#2a2e35;--card:#1d2026;--bg:#111317;--ok:#5cc58b}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:var(--navy)}
+.app{min-height:100vh;display:flex;flex-direction:column}
+main{flex:1;padding:calc(env(safe-area-inset-top) + 20px) 16px 110px;max-width:640px;width:100%;margin:0 auto}
+.eyebrow{margin:0 4px;font-size:14px;font-weight:600;color:var(--mag)}
+h1{margin:2px 4px 12px;font-size:34px;line-height:1.08;letter-spacing:-.02em}
+h2{margin:0;font-size:17px}
+.card{background:var(--card);border-radius:16px;padding:14px 16px;margin-top:12px}
+.tint{background:var(--blue)}
+.pinkc{background:var(--pink)}
+.muted{color:var(--gray)}
+.small{font-size:13px}
+.row{display:flex;align-items:center;gap:10px}
+.between{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.leg{display:grid;grid-template-columns:30px 1fr;gap:10px;align-items:center;padding:6px 0;font-weight:600;color:var(--navy)}
+.leg .ic{width:30px;height:30px;border-radius:50%;background:var(--navy);color:var(--bg);display:grid;place-items:center}
+ul.plan{margin:6px 0 0;padding-left:20px}
+ul.plan li{margin:3px 0}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;margin:0 -2px;scrollbar-width:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--bg);border-radius:99px;padding:7px 12px;font-size:14px;font-weight:600}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill{border:0;border-radius:99px;background:var(--navy);color:var(--bg);padding:10px 16px;font-weight:600;font-size:15px}
+.round{width:40px;height:40px;border-radius:50%;border:0;background:var(--line);font-size:20px;display:grid;place-items:center}
+.wx{display:flex;align-items:center;gap:12px}
+.wx .hi{font-size:34px;font-weight:700;line-height:1}
+.route{position:relative;height:22px;margin:14px 6px 4px}
+.route .track{position:absolute;left:0;right:0;top:9px;height:4px;border-radius:2px;background:#c9d5e3}
+.route .done{position:absolute;left:0;top:9px;height:4px;border-radius:2px;background:var(--navy)}
+.route .dots{position:absolute;inset:0;display:flex;justify-content:space-between;align-items:center}
+.route .dot{width:10px;height:10px;border-radius:50%;background:#c9d5e3}
+.route .dot.past{background:var(--navy)}
+.route .dot.now{width:22px;height:22px;background:var(--mag);border:3px solid var(--bg)}
+.map{position:relative;width:100%;max-width:358px;aspect-ratio:358/320;border-radius:18px;overflow:hidden;margin:0 auto}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:var(--navy);color:#fff;font-weight:700;font-size:12px;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+@media (prefers-color-scheme:dark){.pin{background:#17406b}}
+.pin.on{background:#b8174f}
+.sight{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.sight:first-child{border-top:0}
+.check{width:44px;height:44px;border-radius:50%;border:2px solid #c4c7cd;background:transparent;display:grid;place-items:center;color:#fff;font-size:20px}
+.check[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
+.sight.done .t{text-decoration:line-through;opacity:.6}
+.wrow{display:grid;grid-template-columns:62px 1fr 34px 1fr 34px;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;font-size:15px}
+.wrow.today{background:var(--pink)}
+.bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
+.bar i{position:absolute;top:0;bottom:0;border-radius:3px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--line);border-radius:10px;padding:3px;gap:3px}
+.seg button{border:0;border-radius:8px;padding:8px;background:transparent;font-weight:600}
+.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.trow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.trow:first-child{border-top:0}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:#7d828b;padding:4px 0}
+nav.tabs button[aria-current=page]{color:var(--mag)}
+nav.tabs svg{width:26px;height:26px}
+.offline{display:none;margin:0 4px 8px;font-size:13px;color:var(--gray)}
+.offline.show{display:block}
+.side{display:none}
+/* iPhone Duo open, iPad, desktop: two panes */
+@media (min-width:760px){
+  .app{flex-direction:row}
+  .side{display:block;width:44%;max-width:460px;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 20px) 20px 110px;height:100vh;position:sticky;top:0;overflow:auto}
+  main{max-width:none;padding-left:28px;padding-right:28px}
+  .tabs.wide-hide-map [data-tab=map]{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side" id="side" aria-label="Trip overview"></aside>
+  <main id="main"></main>
+</div>
+<nav class="tabs" id="tabs" aria-label="Tabs"></nav>
+<script>
+"use strict";
+const START = Date.UTC(2026, 11, 18) / 864e5, LEN = 20;
+// [name, short, lat, lon, elevation ft, map x, map y]
+const STOPS = [
+  ["Lima","Lima",-12.05,-77.04,500,41.8,20.3],
+  ["Sacred Valley","Sacred Valley",-13.33,-72.08,9420,305.6,73.2],
+  ["Machu Picchu","Machu Picchu",-13.16,-72.55,7970,267.3,59.2],
+  ["Cusco","Cusco",-13.53,-71.97,11150,318.9,93.8],
+  ["La Paz","La Paz",-16.5,-68.15,11975,243.7,126.6],
+  ["Uyuni salt flats","Uyuni",-20.46,-66.83,12000,271.2,217.3],
+  ["Ojo de Perdiz","Ojo de Perdiz",-22,-67.6,15100,248.3,250.7],
+  ["San Pedro de Atacama","Atacama",-22.91,-68.2,7900,242.6,279.6],
+  ["Santiago","Santiago",-33.45,-70.67,1870,218.7,296]
+];
+const STOP_DATES = ["Dec 19–20","Dec 21–24","Dec 25–26","Dec 26–27","Dec 28–29","Dec 30–31","Jan 1","Jan 2–4","Jan 5"];
+// Day 1 is Dec 18. [stop (-1 = home), plan lines, legs [mode, words]]
+const DAYS = [
+  [0,["SFO group: SFO via Houston, lands 11:55 PM","Airport welcome, transfer to the hotel"],[["fly","SFO via Houston to Lima, lands 11:55 PM"]]],
+  [0,["Newark group lands 10:15 PM","Airport welcome, transfer to the hotel"],[["fly","Newark group lands 10:15 PM"]]],
+  [0,["Private Taste of Lima food tour"],[]],
+  [1,["Sulca Textiles on the way","Check in at Explora"],[["fly","Fly Lima to Cusco"],["car","Car via Sulca Textiles to Explora"]]],
+  [1,["Pick from the Explora outings"],[]],
+  [1,["Pick from the Explora outings"],[]],
+  [1,["Guided hike"],[]],
+  [2,["Citadel tour","Afternoon tea"],[["car","Car to Ollantaytambo station"],["train","Hiram Bingham train, about 2 hrs"],["bus","Bus up to the citadel, 30 min"]]],
+  [3,["Second visit to Machu Picchu in the morning"],[["train","Hiram Bingham to Poroy, about 4 hrs"],["car","Car into Cusco"]]],
+  [3,["Private city walk, free afternoon","Evening: planetarium and Inca astronomy"],[]],
+  [4,["Free afternoon. Take it easy at this altitude"],[["fly","Fly Cusco to La Paz, about 1 hr"]]],
+  [4,["Tiwanaku ruins, then Moon Valley"],[]],
+  [5,["Train Cemetery and Isla Incahuasi"],[["fly","Fly La Paz to Uyuni, about 45 min"],["car","Across the salt via Isla Incahuasi"]]],
+  [5,["Full day on the salt, lunch out there"],[]],
+  [6,["Picnic lunch on the way","Night at Tayka del Desierto, about 15,100 ft"],[["car","4×4 via Rock Valley, about 7 hrs"]]],
+  [7,["Cross into Chile, lunch on the way"],[["car","4×4 via Laguna Colorada, about 7 hrs"]]],
+  [7,["Guided hike"],[]],
+  [7,["Horseback ride"],[]],
+  [8,["Quito group: 7:00 PM flight","Everyone else: 10:45 PM UA846 to Houston"],[["car","Shared transfer to Calama, 1 hr"],["fly","Fly Calama to Santiago, about 2 hrs"],["fly","Night flights out of Santiago"]]],
+  [-1,["Land in Houston, then home"],[["fly","Houston, then home"]]]
+];
+const SIGHTS = [
+  [["Huaca Pucllana","An adobe pyramid in Miraflores, older than the Incas","Huaca_Pucllana"],["The Malecón","Clifftop walk above the Pacific, paragliders most afternoons","Malecón_de_Miraflores"],["Barranco","Murals, cafés and the Bridge of Sighs","Barranco_District"],["Larco Museum","Pre-Inca pottery and gold, with a garden café","Larco_Museum"],["Plaza Mayor","The cathedral and the guard change at the Government Palace","Plaza_Mayor,_Lima"]],
+  [["Maras salt pans","Thousands of salt pools stepped down a hillside","Salt_Mines_of_Maras"],["Moray","Round Inca terraces, maybe used to test crops","Moray_(Inca_ruin)"],["Pisac","Ruins above town and a busy market","Pisac"],["Ollantaytambo","Fortress terraces and Inca streets still in use","Ollantaytambo"],["Chinchero","Weavers dyeing wool with plants","Chinchero"]],
+  [["Temple of the Sun","Curved wall with a window lined up to the June solstice","Machu_Picchu"],["Intihuatana","A carved stone pillar near the top of the site","Intihuatana"],["Sun Gate","Where the Inca Trail comes in, with the classic view back","Inti_Punku"],["Inca Bridge","A log bridge on a sheer cliff face","Inca_Bridge"],["Llamas","They roam the terraces and walk into photos","Llama"]],
+  [["Twelve-angled stone","On Hatun Rumiyoc street, a perfect Inca fit","Hatun_Rumiyoc"],["Qorikancha","Inca sun temple with a church built on top","Coricancha"],["Sacsayhuamán","Huge zigzag stone walls above town","Sacsayhuamán"],["San Blas","Steep artisan neighborhood with views","San_Blas_(Cusco)"],["San Pedro Market","Juice stalls and lunch counters","Cusco"]],
+  [["Teleférico","Cable cars over the city. The red line goes up to El Alto","Mi_Teleférico"],["Witches' Market","Charms, potions and good-luck offerings","La_Paz"],["Gate of the Sun","The carved stone gateway at Tiwanaku","Gate_of_the_Sun"],["Moon Valley","Clay spires worn down by wind and rain","Valle_de_la_Luna_(Bolivia)"],["Illimani","The snow-capped peak over the city","Illimani"]],
+  [["Isla Incahuasi","A rocky island covered in giant cacti","Incahuasi_Island"],["Mirror effect","After rain the flats reflect the whole sky","Salar_de_Uyuni"],["Perspective photos","Bring a small toy or bottle for trick shots","Salar_de_Uyuni"],["Salt hotel","Walls, beds and tables made of salt blocks","Palacio_de_Sal"],["Dakar monument","Salt sculpture near Colchani, ringed by flags","Salar_de_Uyuni"]],
+  [["Train Cemetery","Rusting steam engines just outside Uyuni","Uyuni"],["Rock Valley","Wind-carved rocks you can climb around","Eduardo_Avaroa_Andean_Fauna_National_Reserve"],["Stone Tree","A rock shaped like a tree, on Jan 2","Árbol_de_Piedra"],["Laguna Colorada","Red water and flamingos, on Jan 2","Laguna_Colorada"],["Night sky","Almost no light for miles around","Eduardo_Avaroa_Andean_Fauna_National_Reserve"]],
+  [["El Tatio geysers","Steam at sunrise. Below freezing before dawn","El_Tatio"],["Laguna Cejar","You float in the very salty water","Salar_de_Atacama"],["Valle de la Luna","Sunset over dunes and salt ridges","Valle_de_la_Luna_(Chile)"],["Stargazing","Some of the clearest night skies anywhere","San_Pedro_de_Atacama"],["San Pedro church","Adobe church with a cactus-wood ceiling","Church_of_San_Pedro_de_Atacama"]],
+  [["Cerro San Cristóbal","Funicular up for a view of the city and the Andes","San_Cristóbal_Hill"],["Mercado Central","Seafood lunch under an iron roof","Mercado_Central_de_Santiago"],["Barrio Lastarria","Cafés and small museums","Barrio_Lastarria"],["Plaza de Armas","Cathedral and street performers","Plaza_de_Armas_(Santiago)"],["Only if there's time","The flight leaves at 10:45 PM",""]]
+];
+// Placeholder amounts until the gratuity numbers arrive.
+const TIPS = {
+  pe:{name:"Peru",rows:[["Restaurants","10% if not on the bill"],["Private guide, full day",15],["Driver, full day",7],["Train staff",5],["Housekeeping",3," a night"]]},
+  bo:{name:"Bolivia",rows:[["Restaurants","5 to 10%"],["Guide, full day",12],["4×4 driver, full day",8],["Lodge staff",3," a night"],["Porters",1,"","bag"]]},
+  cl:{name:"Chile",rows:[["Restaurants","10%, asked when you pay"],["Lodge guides",15],["Airport transfer",5],["Housekeeping",3," a night"],["Taxis","Round up"]]}
+};
+const ICON = {
+  fly:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
+  car:'<path d="M5 11l1.5-4.5A2 2 0 0 1 8.4 5h7.2a2 2 0 0 1 1.9 1.5L19 11"/><rect x="3" y="11" width="18" height="6" rx="2"/><path d="M6 17v2M18 17v2"/>',
+  train:'<rect x="6" y="3" width="12" height="13" rx="4"/><path d="M6 10h12M9 20l1.5-4M15 20l-1.5-4M5 20h14"/>',
+  bus:'<rect x="4" y="3" width="16" height="15" rx="2.5"/><path d="M4 8h16M4 12h16M7 18v2.5M17 18v2.5"/>',
+  today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+  sights:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
+  weather:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 8 20z"/>',
+  tips:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>'
+};
+const svg = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
+const MAP_SVG = `<svg viewBox="0 0 358 320" role="img" aria-label="Route through Peru, Bolivia and Chile"><rect width="358" height="320" fill="#dbe7f3"/><polygon points="-2.7,-40.6 15.5,-14.3 28.0,0.0 38.2,14.3 39.3,20.3 47.3,31.0 57.5,47.8 59.8,62.1 66.6,76.4 81.3,93.1 97.2,105.1 113.1,114.6 131.3,124.2 149.5,133.7 167.6,145.7 179.0,157.6 193.8,170.7 196.0,191.0 198.3,214.9 199.4,236.4 197.2,260.3 191.5,284.2 192.6,297.3 190.4,312.8 188.1,353.4 406.1,353.4 406.1,-40.6" fill="#f3eee4"/><polyline points="211.5,-6.0 231.2,31.0 222.1,66.9 216.5,97.9 224.4,126.6 213.1,150.4 193.1,170.7" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polyline points="213.1,150.4 223.3,176.7 231.2,200.6 234.6,222.1 242.6,241.2 246.0,257.9 249.9,277.7 265.3,279.4 274.4,267.5 299.4,260.3 331.2,257.9 365.2,267.5" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polyline points="265.3,279.4 264.2,300.9 238.0,324.8" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polygon points="207.4,96.7 216.5,102.7 223.3,111.0 230.1,119.4 227.8,125.4 219.9,119.4 210.8,113.4 202.8,105.1" fill="#a9c6e4"/><ellipse cx="256.2" cy="213.7" rx="18.2" ry="10.7" fill="#fff" stroke="#cdd5de"/><path d="M41.8,20.3 Q93.0,58.7 157.0,55.6" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M157.0,55.6 Q187.6,106.7 243.7,126.6" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M243.7,126.6 Q241.7,179.2 273.7,221.1" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><polyline points="273.7,221.1 256.2,234.0 248.3,250.7 251.7,262.7 251.0,276.8 242.6,279.6 226.0,268.7" fill="none" stroke="#17406b" stroke-width="2.2" stroke-linejoin="round"/><path d="M226.0,268.7 Q213.8,291.2 218.7,316.4" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><line x1="157.0" y1="55.6" x2="236.6" y2="67.5" stroke="#8a8f98" stroke-width="0.8"/><circle cx="294" cy="76" r="60" fill="#f3eee4" stroke="#fff" stroke-width="3"/><polyline points="267.3,59.2 293.1,68.5 305.6,73.2 318.9,93.8" fill="none" stroke="#17406b" stroke-width="2.2"/><text x="294" y="12" text-anchor="middle" font-size="11" fill="#5b6470">Cusco area</text><g font-size="10" fill="#8f8572" font-weight="600" letter-spacing="1"><text x="92.7" y="81.2">PERU</text><text x="288.0" y="171.9">BOLIVIA</text><text x="202.8" y="195.8" text-anchor="middle">CHILE</text></g><g font-size="10" fill="#6f8aa6" font-style="italic"><text x="54.1" y="181.5">Pacific</text><text x="174.5" y="95.5">Titicaca</text></g><circle cx="157" cy="55.6" r="5" fill="#17406b" stroke="#fff" stroke-width="2"/><g font-size="10" fill="#5b6470"><line x1="12" y1="303" x2="32" y2="303" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><text x="37" y="306">Flight</text><line x1="74" y1="303" x2="94" y2="303" stroke="#17406b" stroke-width="2.2"/><text x="99" y="306">Road or rail</text></g></svg>`;
+
+const store = { get: (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+const todayIndex = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - START; };
+const clampDay = i => Math.min(Math.max(i, 0), LEN - 1);
+const dayDate = i => new Date((START + i) * 864e5);
+const fmt = (i, o = { weekday: "short", month: "short", day: "numeric" }) => dayDate(i).toLocaleDateString("en-US", { ...o, timeZone: "UTC" });
+const iso = i => dayDate(i).toISOString().slice(0, 10);
+const stopOf = i => DAYS[i][0];
+const nameOf = s => s < 0 ? "Home" : STOPS[s][0];
+const ft = n => n.toLocaleString("en-US") + " ft";
+
+let state = { tab: location.hash.slice(1) || "today", day: clampDay(todayIndex()), stop: Math.max(stopOf(clampDay(todayIndex())), 0), sightStop: Math.max(stopOf(clampDay(todayIndex())), 0), tipC: "pe", tipN: 7 };
+if (!["today","map","sights","weather","tips"].includes(state.tab)) state.tab = "today";
+
+// Weather: Open-Meteo, cached so it shows offline. Only days the forecast covers.
+let wx = store.get("wx", null);
+const wxKind = c => c <= 1 ? ["Clear","☀️"] : c === 2 ? ["Partly cloudy","⛅"] : c === 3 ? ["Cloudy","☁️"] : c < 50 ? ["Fog","🌫️"] : c < 60 ? ["Drizzle","🌦️"] : c < 70 || (c >= 80 && c < 83) ? ["Rain","🌧️"] : c < 90 ? ["Snow","🌨️"] : ["Storms","⛈️"];
+async function loadWeather() {
+  const url = "https://api.open-meteo.com/v1/forecast?latitude=" + STOPS.map(s => s[2]).join(",") + "&longitude=" + STOPS.map(s => s[3]).join(",") +
+    "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=16&temperature_unit=fahrenheit";
+  try {
+    const r = await fetch(url); if (!r.ok) throw new Error(r.status);
+    const all = await r.json(); const d = {};
+    DAYS.forEach(([s], i) => { if (s < 0) return; const dl = all[s]?.daily, k = dl?.time?.indexOf(iso(i)) ?? -1;
+      if (k >= 0 && dl.temperature_2m_max[k] != null) d[iso(i)] = { hi: Math.round(dl.temperature_2m_max[k]), lo: Math.round(dl.temperature_2m_min[k]), code: dl.weather_code[k], rain: dl.precipitation_probability_max?.[k] }; });
+    const old = wx?.d || {}; wx = { at: Date.now(), d: { ...old, ...d } }; store.set("wx", wx); render();
+  } catch (e) { /* offline: keep the cached forecast */ }
+}
+const wxFor = i => wx?.d?.[iso(i)];
+const asOf = () => wx ? "Forecast as of " + new Date(wx.at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }) : "No forecast saved yet. Open the app once with signal.";
+
+function route(i) {
+  const at = i >= LEN - 1 ? 9 : stopOf(i), share = Math.min((i + 1) / LEN, 1);
+  return `<div class="route" role="img" aria-label="Stop ${Math.min(at + 1, 9)} of 9"><div class="track"></div><div class="done" style="width:${share * 100}%"></div><div class="dots">${STOPS.map((_, j) => `<span class="dot ${j === at ? "now" : j < at ? "past" : ""}"></span>`).join("")}</div></div>`;
+}
+function legsHtml(legs) {
+  return legs.length ? legs.map(([m, t]) => `<div class="leg"><span class="ic">${svg(m, 16)}</span><span>${t}</span></div>`).join("") : `<p class="muted" style="margin:4px 0">No travel today</p>`;
+}
+function dayDetail(i) {
+  const [s, plan, legs] = DAYS[i], w = wxFor(i), t = todayIndex();
+  const lbl = t < 0 && i === 0 ? `Trip starts in ${-t} day${t === -1 ? "" : "s"}` : `${fmt(i, { weekday: "long", month: "short", day: "numeric" })} · Day ${i + 1} of ${LEN}`;
+  return `
+  <p class="eyebrow">${lbl}${i === clampDay(t) && t >= 0 && t < LEN ? " · Today" : ""}</p>
+  <div class="between"><h1>${nameOf(s)}</h1>
+    <div class="row" style="gap:6px"><button class="round" aria-label="Previous day" data-day="${i - 1}" ${i === 0 ? "disabled style='opacity:.3'" : ""}>‹</button><button class="round" aria-label="Next day" data-day="${i + 1}" ${i === LEN - 1 ? "disabled style='opacity:.3'" : ""}>›</button></div></div>
+  ${s >= 0 ? `<p class="muted" style="margin:-6px 4px 0">${ft(STOPS[s][4])} up${STOPS[s][4] > 9000 ? " · drink water, go slow" : ""}</p>` : ""}
+  ${route(i)}
+  <section class="card tint">${w ? `<div class="wx"><span style="font-size:34px" aria-hidden="true">${wxKind(w.code)[1]}</span><div><div class="hi">${w.hi}°F</div><div class="muted small">Low ${w.lo}°F</div></div><div style="margin-left:auto;text-align:right"><b>${wxKind(w.code)[0]}</b><div class="muted small">${w.rain != null ? w.rain + "% rain" : ""}</div></div></div>`
+    : `<div class="muted">${s < 0 ? "Home" : i - Math.max(t, 0) > 15 ? "Forecast shows up about 2 weeks ahead" : "No forecast saved for this day yet"}</div>`}</section>
+  <section class="card"><h2>Travel</h2>${legsHtml(legs)}</section>
+  <section class="card"><h2>Plan</h2><ul class="plan">${plan.map(p => `<li>${p}</li>`).join("")}</ul>
+    ${s >= 0 ? `<div style="margin-top:12px"><button class="pill" data-go-sights="${s}">Things to look for</button></div>` : ""}</section>
+  <p class="muted small" style="margin:12px 4px">${asOf()}</p>`;
+}
+function mapView() {
+  const s = state.stop, days = DAYS.map((d, i) => d[0] === s ? i : -1).filter(i => i >= 0);
+  return `<p class="eyebrow">9 stops · Dec 19 to Jan 5</p><h1>Map</h1>
+  <div class="map">${MAP_SVG}${STOPS.map((st, j) => `<button class="pin ${j === s ? "on" : ""}" style="left:${st[5] / 3.58}%;top:${st[6] / 3.2}%" aria-label="${j + 1}, ${st[0]}, ${STOP_DATES[j]}" data-stop="${j}">${j + 1}</button>`).join("")}</div>
+  <section class="card"><div class="between"><h2>${s + 1} · ${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
+  <p class="muted small" style="margin:4px 0 0">${ft(STOPS[s][4])}</p>
+  ${days.map(i => `<div style="margin-top:10px"><b class="small" style="color:var(--mag)">${fmt(i)}</b>${legsHtml(DAYS[i][2])}<ul class="plan">${DAYS[i][1].map(p => `<li>${p}</li>`).join("")}</ul></div>`).join("")}
+  <div class="between" style="margin-top:12px;align-items:center"><button class="pill" data-go-sights="${s}">Things to look for</button>
+  <div class="row" style="gap:8px"><button class="round" aria-label="Previous stop" data-stop="${(s + 8) % 9}">‹</button><button class="round" aria-label="Next stop" data-stop="${(s + 1) % 9}">›</button></div></div></section>`;
+}
+function sightsView() {
+  const s = state.sightStop, done = store.get("sights", {})[s] || [];
+  return `<p class="eyebrow">${done.length} of ${SIGHTS[s].length} spotted</p><h1>Sights</h1>
+  <div class="chips" role="group" aria-label="Stops">${STOPS.map((st, j) => `<button class="chip" aria-pressed="${j === s}" data-sight-stop="${j}">${j + 1} ${st[1]}</button>`).join("")}</div>
+  <section class="card"><div class="between"><h2>${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
+  ${SIGHTS[s].map(([t, n, w], k) => { const on = done.includes(k);
+    return `<div class="sight ${on ? "done" : ""}"><button class="check" aria-pressed="${on}" aria-label="${on ? "Spotted: " : "Mark as spotted: "}${t}" data-spot="${k}">${on ? "✓" : ""}</button>
+    <div><div class="t"><b>${t}</b></div><div class="muted small">${n}</div>${w ? `<a class="small" href="https://en.wikipedia.org/wiki/${encodeURIComponent(w)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</div></div>`; }).join("")}</section>`;
+}
+function weatherView() {
+  const t = Math.max(todayIndex(), 0), rows = DAYS.map((d, i) => [i, wxFor(i)]).filter(([i, w]) => w && i >= Math.min(t, LEN - 1));
+  if (!rows.length) return `<p class="eyebrow">Each stop's forecast</p><h1>Weather</h1><section class="card"><p class="muted" style="margin:0">${asOf()}</p></section>`;
+  const lo = Math.min(...rows.map(r => r[1].lo)) - 3, hi = Math.max(...rows.map(r => r[1].hi)) + 3, span = hi - lo;
+  const col = v => v < 45 ? "#4aa3df" : v < 60 ? "#6cb7a8" : v < 75 ? "#f2b33d" : "#e8663a";
+  return `<p class="eyebrow">Each stop's forecast</p><h1>Weather</h1>
+  <section class="card" style="padding:8px 10px">${rows.map(([i, w]) => `<div class="wrow ${i === todayIndex() ? "today" : ""}"><span><b class="small">${fmt(i, { weekday: "short" })} ${dayDate(i).getUTCDate()}</b><br><span class="muted small">${STOPS[stopOf(i)][1]}</span></span>
+    <span aria-label="${wxKind(w.code)[0]}">${wxKind(w.code)[1]} <span class="muted small">${w.rain != null ? w.rain + "%" : ""}</span></span>
+    <span class="muted small" style="text-align:right">${w.lo}°</span><span class="bar"><i style="left:${(w.lo - lo) / span * 100}%;width:${(w.hi - w.lo) / span * 100}%;background:linear-gradient(90deg,${col(w.lo)},${col(w.hi)})"></i></span><b class="small">${w.hi}°</b></div>`).join("")}</section>
+  <p class="muted small" style="margin:12px 4px">${asOf()} · °F · Days past the 16-day forecast aren't shown.</p>`;
+}
+function tipsView() {
+  const d = TIPS[state.tipC], n = state.tipN;
+  return `<p class="eyebrow">Group totals, paid individually</p><h1>Tips</h1>
+  <div class="seg" role="group" aria-label="Country">${Object.entries(TIPS).map(([k, v]) => `<button aria-pressed="${k === state.tipC}" data-tip-c="${k}">${v.name}</button>`).join("")}</div>
+  <section class="card"><div class="between" style="align-items:center"><span>Travelers</span><div class="row"><button class="round" aria-label="Fewer travelers" data-tip-n="-1">−</button><b style="min-width:24px;text-align:center">${n}</b><button class="round" aria-label="More travelers" data-tip-n="1">+</button></div></div></section>
+  <section class="card">${d.rows.map(r => typeof r[1] === "number" ? `<div class="trow"><div><b>${r[0]}</b><div class="muted small">US$${r[1]} × ${n} ${r[3] ? "bags" : "travelers"}</div></div><b>US$${r[1] * n}${r[2] || ""}</b></div>`
+    : `<div class="trow"><div><b>${r[0]}</b><div class="muted small">of the group bill</div></div><b>${r[1]}</b></div>`).join("")}</section>
+  <p class="muted small" style="margin:12px 4px">Amounts are placeholders until the gratuity list arrives.</p>`;
+}
+const TABS = [["today","Today"],["map","Map"],["sights","Sights"],["weather","Weather"],["tips","Tips"]];
+function render() {
+  const wide = matchMedia("(min-width:760px)").matches;
+  if (wide && state.tab === "map") state.tab = "today";
+  const main = document.getElementById("main");
+  main.innerHTML = (navigator.onLine ? "" : `<p class="offline show">Offline. Showing saved trip and forecast.</p>`) +
+    ({ today: () => dayDetail(state.day), map: mapView, sights: sightsView, weather: weatherView, tips: tipsView }[state.tab])();
+  document.getElementById("side").innerHTML = wide ? mapView() : "";
+  document.getElementById("tabs").innerHTML = TABS.filter(([k]) => !(wide && k === "map")).map(([k, l]) => `<button data-tab="${k}" ${k === state.tab ? 'aria-current="page"' : ""}>${svg(k, 26)}${l}</button>`).join("");
+  document.getElementById("tabs").style.gridTemplateColumns = `repeat(${wide ? 4 : 5},1fr)`;
+}
+document.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b || b.disabled) return;
+  const d = b.dataset;
+  if (d.tab) { state.tab = d.tab; history.replaceState(null, "", "#" + d.tab); scrollTo(0, 0); }
+  else if (d.day) { state.day = clampDay(+d.day); const s = stopOf(state.day); if (s >= 0) state.stop = s; }
+  else if (d.stop) { state.stop = +d.stop; const first = DAYS.findIndex(x => x[0] === state.stop); if (matchMedia("(min-width:760px)").matches) state.day = first; }
+  else if (d.goSights) { state.sightStop = +d.goSights; state.tab = "sights"; scrollTo(0, 0); }
+  else if (d.sightStop) state.sightStop = +d.sightStop;
+  else if (d.spot) { const all = store.get("sights", {}), l = all[state.sightStop] || [], k = +d.spot; all[state.sightStop] = l.includes(k) ? l.filter(x => x !== k) : [...l, k]; store.set("sights", all); }
+  else if (d.tipC) state.tipC = d.tipC;
+  else if (d.tipN) state.tipN = Math.min(Math.max(state.tipN + +d.tipN, 1), 12);
+  else return;
+  render();
+});
+addEventListener("online", () => { render(); loadWeather(); });
+addEventListener("offline", render);
+matchMedia("(min-width:760px)").addEventListener("change", render);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) { const t = clampDay(todayIndex()); if (state.day !== t && !state.moved) state.day = t; render(); if (!wx || Date.now() - wx.at > 3 * 36e5) loadWeather(); } });
+render();
+loadWeather();
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>
