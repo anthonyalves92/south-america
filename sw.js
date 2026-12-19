@@ -1,6 +1,6 @@
 // Keeps the app working with no signal: the app files come from the cache,
 // and the last weather reply is kept for when there is no network.
-const CACHE = "trip-v2";
+const CACHE = "trip-v3";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

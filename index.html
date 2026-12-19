@@ -41,6 +41,10 @@ ul.plan li{margin:3px 0}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pill{border:0;border-radius:99px;background:var(--navy);color:var(--bg);padding:10px 16px;font-weight:600;font-size:15px}
 .round{width:40px;height:40px;border-radius:50%;border:0;background:var(--line);font-size:20px;display:grid;place-items:center}
+/* Day arrows sit below the route bar, clear of the status corner on the iPhone Duo */
+.daynav{display:flex;justify-content:space-between;gap:10px;margin:8px 0 0}
+.navbtn{min-height:40px;border:0;border-radius:99px;background:var(--line);padding:8px 16px;font-weight:600;font-size:15px}
+.navbtn:disabled{opacity:.3;cursor:default}
 .wx{display:flex;align-items:center;gap:12px}
 .wx .hi{font-size:34px;font-weight:700;line-height:1}
 .route{position:relative;height:22px;margin:14px 6px 4px}
@@ -203,10 +207,10 @@ function dayDetail(i) {
   const lbl = t < 0 && i === 0 ? `Trip starts in ${-t} day${t === -1 ? "" : "s"}` : `${fmt(i, { weekday: "long", month: "short", day: "numeric" })} · Day ${i + 1} of ${LEN}`;
   return `
   <p class="eyebrow">${lbl}${i === clampDay(t) && t >= 0 && t < LEN ? " · Today" : ""}</p>
-  <div class="between"><h1>${nameOf(s)}</h1>
-    <div class="row" style="gap:6px"><button class="round" aria-label="Previous day" data-day="${i - 1}" ${i === 0 ? "disabled style='opacity:.3'" : ""}>‹</button><button class="round" aria-label="Next day" data-day="${i + 1}" ${i === LEN - 1 ? "disabled style='opacity:.3'" : ""}>›</button></div></div>
+  <h1>${nameOf(s)}</h1>
   ${s >= 0 ? `<p class="muted" style="margin:-6px 4px 0">${ft(STOPS[s][4])} up${STOPS[s][4] > 9000 ? " · drink water, go slow" : ""}</p>` : ""}
   ${route(i)}
+  <div class="daynav"><button class="navbtn" aria-label="Previous day" data-day="${i - 1}" ${i === 0 ? "disabled" : ""}>‹ ${i > 0 ? fmt(i - 1, { month: "short", day: "numeric" }) : ""}</button><button class="navbtn" aria-label="Next day" data-day="${i + 1}" ${i === LEN - 1 ? "disabled" : ""}>${i < LEN - 1 ? fmt(i + 1, { month: "short", day: "numeric" }) : ""} ›</button></div>
   <section class="card tint">${w ? `<div class="wx"><span style="font-size:34px" aria-hidden="true">${wxKind(w.code)[1]}</span><div><div class="hi">${w.hi}°F</div><div class="muted small">Low ${w.lo}°F</div></div><div style="margin-left:auto;text-align:right"><b>${wxKind(w.code)[0]}</b><div class="muted small">${w.rain != null ? w.rain + "% rain" : ""}</div></div></div>`
     : `<div class="muted">${s < 0 ? "Home" : i - Math.max(t, 0) > 15 ? "Forecast shows up about 2 weeks ahead" : "No forecast saved for this day yet"}</div>`}</section>
   <section class="card"><h2>Travel</h2>${legsHtml(legs)}</section>
