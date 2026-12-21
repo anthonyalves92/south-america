@@ -172,6 +172,39 @@ nav.tabs svg{width:26px;height:26px}
   .hero{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px;height:calc(env(safe-area-inset-top) + 250px)}
   .tabs.wide-hide-map [data-tab=map]{display:none}
 }
+/* iPhone Duo only. book: open, sideways. tall: open, upright. front: closed. Other iPhones never get these */
+[data-duo]:not([data-duo=""]) main,[data-duo]:not([data-duo=""]) .side{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
+[data-duo]:not([data-duo=""]) .hero{margin-left:calc(-1*max(20px,env(safe-area-inset-left)));margin-right:calc(-1*max(20px,env(safe-area-inset-right)));padding-left:max(20px,env(safe-area-inset-left))}
+[data-duo]:not([data-duo=""]) nav.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+/* Two pages that split at the fold and scroll on their own */
+[data-duo=book] .app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:100vh;height:100dvh;min-height:0}
+[data-duo=book] .side,[data-duo=book] main{display:block;width:auto;max-width:none;height:auto;margin:0;overflow:auto;position:static;border:0;padding-top:calc(env(safe-area-inset-top) + 20px);padding-bottom:calc(env(safe-area-inset-bottom) + 76px)}
+[data-duo=book] .side{border-right:1px solid var(--line)}
+[data-duo=book] main{padding-top:calc(env(safe-area-inset-top) + 48px)}
+[data-duo=book] main>:first-child{margin-top:0}
+[data-duo=book] .hero{height:calc(env(safe-area-inset-top) + 100dvh - 350px);min-height:170px}
+[data-duo=book] .route{margin-top:12px}
+[data-duo=book] .w{min-height:132px}
+[data-duo=book] nav.tabs{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
+@media (horizontal-viewport-segments:2){[data-duo=book] .app{grid-template-columns:env(viewport-segment-width 0 0) env(viewport-segment-width 1 0);column-gap:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0))}}
+/* Upright: picture across the top, cards in two columns */
+[data-duo=tall] main{max-width:none}
+[data-duo=tall] .side{display:none}
+[data-duo=tall] .hero{height:calc(env(safe-area-inset-top) + 300px)}
+[data-duo=tall] .hero h1{font-size:46px}
+[data-duo=tall] .cols{columns:2;column-gap:12px;margin-top:12px}
+[data-duo=tall] .cols>*{break-inside:avoid;margin:0 0 12px;width:100%}
+/* Closed: shorter picture so the next thing shows without scrolling */
+[data-duo=front] .hero{height:calc(env(safe-area-inset-top) + 158px)}
+[data-duo=front] .hero h1{font-size:27px}
+[data-duo=front] .route{margin-top:10px}
+[data-duo=front] .daynav{margin-top:4px}
+[data-duo=front] .w:not(.full){min-height:118px}
+/* Hike list on the left page, the chosen hike on the right */
+.hl{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 12px;min-height:44px}
+.hl[aria-pressed=true]{background:var(--navy);color:var(--bg);border-radius:var(--r)}
+.hl[aria-pressed=true] .muted{color:inherit}
+.stoplist{display:grid;gap:0;margin-top:4px}
 </style>
 </head>
 <body>
@@ -415,58 +448,74 @@ function bigWidget(i) {
   if (i === 18) return `<section class="w full board"><p class="n" style="margin:0 0 8px">Leaving Santiago tonight</p><div class="f"><span>7:25 PM</span><span>Quito</span><span>LA624</span></div><div class="f"><span>10:45 PM</span><span>Houston</span><span>UA846</span></div></section>`;
   return "";
 }
-function glance(i) {
+function smallWidgets(i) {
   const s = stopOf(i), w = wxFor(i), [k, v, n] = GLANCE[i];
   const first = w ? `<section class="w"><span class="k">${STOPS[s]?.[1] ?? "Home"}</span><div class="v">${w.hi}°F</div><div class="n"><span aria-hidden="true">${wxKind(w.code)[1]}</span> ${wxKind(w.code)[0]}${w.rain != null ? `, ${w.rain}% rain` : ""}<br>Low ${w.lo}°F</div></section>`
     : s >= 0 ? `<section class="w"><span class="k">Altitude</span><div class="v">${ft(STOPS[s][4])}</div><div class="n">${i - Math.max(todayIndex(), 0) > 15 ? "Forecast shows up about 2 weeks ahead" : "No forecast saved for this day yet"}</div></section>` : "";
-  return `<div class="glance">${first}<section class="w"><span class="k">${k}</span><div class="v ${v.length > 9 ? "long" : ""}">${v}</div><div class="n">${n}</div></section>${bigWidget(i)}</div>`;
+  return `${first}<section class="w"><span class="k">${k}</span><div class="v ${v.length > 9 ? "long" : ""}">${v}</div><div class="n">${n}</div></section>`;
 }
-function hikesView() {
+const hikeFacts = ([, , , len, mi, hr, up, top, wear, h, what, page]) => `<dl class="facts"><dt>Length</dt><dd>${mi} mi, ${hr}, ${len.toLowerCase()}</dd>${up !== "—" ? `<dt>Climb</dt><dd>${up} ft${top !== "—" ? `, top ${top} ft` : ""}</dd>` : ""}<dt>Also wear</dt><dd>${wear}</dd><dt>History</dt><dd>${bars(h)}<b>${h}</b> · ${what}</dd></dl>
+    <p class="small"><a href="https://www.explora.com/explorations/${page}/" target="_blank" rel="noopener">See it on explora.com</a></p>`;
+const hikeNote = `<p class="muted small" style="margin:12px 4px">Hike facts are from explora.com on Dec 21. The history level and extra things to wear are our own read of each hike. The lodge decides what runs each day.</p>`;
+// Returns [list page, detail page]
+function hikePages(split) {
   const L = HIKES[state.lodge], F = { all: ["All", () => true], history: ["Best for history", h => ["High", "Some"].includes(h[9])], easy: ["Easy", h => h[2] === "Easy"], half: ["Half-day", h => h[3] === "Half-day"] };
   const list = L.list.filter(F[state.hikeF][1]);
-  return `<p class="eyebrow">${L.when} · ${list.length} of ${L.list.length} hikes</p><h1>Hikes</h1>
+  const head = `<p class="eyebrow">${L.when} · ${list.length} of ${L.list.length} hikes</p><h1>Hikes</h1>
   <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px" role="group" aria-label="Lodge">${Object.entries(HIKES).map(([k, v]) => `<button aria-pressed="${k === state.lodge}" data-lodge="${k}">${v.name}</button>`).join("")}</div>
-  <div class="chips" role="group" aria-label="Show">${Object.entries(F).map(([k, v]) => `<button class="chip" aria-pressed="${k === state.hikeF}" data-hike-f="${k}">${v[0]}</button>`).join("")}</div>
-  <section class="card"><h2>Wear on every hike</h2><p class="small" style="margin:6px 0 0">${L.wear}</p><p class="flag">${L.note}</p></section>
-  <section class="card">${list.map(([n, d, df, len, mi, hr, up, top, wear, h, what, page]) => `<article class="hike"><div class="between"><h3>${n}</h3><b class="small">${df}</b></div><p>${d}</p>
-    <dl class="facts"><dt>Length</dt><dd>${mi} mi, ${hr}, ${len.toLowerCase()}</dd>${up !== "—" ? `<dt>Climb</dt><dd>${up} ft${top !== "—" ? `, top ${top} ft` : ""}</dd>` : ""}<dt>Also wear</dt><dd>${wear}</dd><dt>History</dt><dd>${bars(h)}<b>${h}</b> · ${what}</dd></dl>
-    <p class="small"><a href="https://www.explora.com/explorations/${page}/" target="_blank" rel="noopener">See it on explora.com</a></p></article>`).join("")}</section>
-  <p class="muted small" style="margin:12px 4px">Hike facts are from explora.com on Dec 21. The history level and extra things to wear are our own read of each hike. The lodge decides what runs each day.</p>`;
+  <div class="chips" role="group" aria-label="Show">${Object.entries(F).map(([k, v]) => `<button class="chip" aria-pressed="${k === state.hikeF}" data-hike-f="${k}">${v[0]}</button>`).join("")}</div>`;
+  const gear = `<section class="card"><h2>Wear on every hike</h2><p class="small" style="margin:6px 0 0">${L.wear}</p><p class="flag">${L.note}</p></section>`;
+  if (!split) return [head + gear + `<section class="card">${list.map(h => `<article class="hike"><div class="between"><h3>${h[0]}</h3><b class="small">${h[2]}</b></div><p>${h[1]}</p>${hikeFacts(h)}</article>`).join("")}</section>` + hikeNote, ""];
+  const on = list.find(h => h[0] === state.hike) || list[0];
+  return [head + list.map(h => `<button class="hl" aria-pressed="${h === on}" data-hike="${h[0]}"><span class="between"><b>${h[0]}</b><span class="muted small">${h[2]} · ${h[4]} mi</span></span></button>`).join(""),
+    `<section class="card"><div class="between"><h2 style="font-size:24px">${on[0]}</h2><b class="small">${on[2]}</b></div><p>${on[1]}</p>${hikeFacts(on)}</section>${gear}${hikeNote}`];
 }
-function dayDetail(i) {
-  const [s, plan, legs] = DAYS[i], t = todayIndex();
+// The cover: picture, route, day buttons and the two small widgets
+function cover(i, big = "") {
+  const s = stopOf(i), t = todayIndex();
   const lbl = t < 0 && i === 0 ? `Trip starts in ${-t} day${t === -1 ? "" : "s"}` : `${fmt(i, { weekday: "long", month: "short", day: "numeric" })} · Day ${i + 1} of ${LEN}`;
   return `
   ${s >= 0 ? `<header class="hero"><img src="art/${LOOKS[s][1]}.svg" alt="">` : "<header>"}<p class="eyebrow">${lbl}${i === clampDay(t) && t >= 0 && t < LEN ? " · Today" : ""}</p>
   <h1>${nameOf(s)}</h1>${s >= 0 ? `<p class="up">${ft(STOPS[s][4])} up${STOPS[s][4] > 9000 ? " · drink water, go slow" : ""}</p>` : ""}</header>
   ${route(i)}
   <div class="daynav"><button class="navbtn" aria-label="Previous day" data-day="${i - 1}" ${i === 0 ? "disabled" : ""}>‹ ${i > 0 ? fmt(i - 1, { month: "short", day: "numeric" }) : ""}</button><button class="navbtn" aria-label="Next day" data-day="${i + 1}" ${i === LEN - 1 ? "disabled" : ""}>${i < LEN - 1 ? fmt(i + 1, { month: "short", day: "numeric" }) : ""} ›</button></div>
-  ${glance(i)}
-  ${runCard(i)}
+  <div class="glance">${smallWidgets(i)}${big}</div>`;
+}
+function details(i) {
+  const [s, plan, legs] = DAYS[i];
+  return `${runCard(i)}
   ${LINES[i] ? "" : `<section class="card"><h2>Travel</h2>${legsHtml(legs)}${legs.length ? `<p class="muted small" style="margin:6px 0 0">Drive times are usual ranges, not live traffic. Flight times are local.</p>` : ""}</section>`}
   <section class="card"><h2>Plan</h2><ul class="plan">${plan.map(p => `<li>${p}</li>`).join("")}</ul>
     ${s >= 0 ? `<div style="margin-top:12px"><button class="pill" data-go-sights="${s}">Things to look for</button></div>` : ""}</section>
   ${dinnerCard(i)}
   <p class="muted small" style="margin:12px 4px">${asOf()}</p>`;
 }
-function mapView() {
-  const s = state.stop, days = DAYS.map((d, i) => d[0] === s ? i : -1).filter(i => i >= 0);
+const dayDetail = i => cover(i, bigWidget(i)) + details(i);
+function mapArt() {
+  const s = state.stop;
   return `<p class="eyebrow">9 stops · Dec 19 to Jan 5</p><h1>Map</h1>
-  <div class="map">${MAP_SVG}${STOPS.map((st, j) => `<button class="pin ${j === s ? "on" : ""}" style="left:${st[5] / 3.58}%;top:${st[6] / 3.2}%" aria-label="${j + 1}, ${st[0]}, ${STOP_DATES[j]}" data-stop="${j}">${j + 1}</button>`).join("")}</div>
-  <section class="card"><div class="between"><h2>${s + 1} · ${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
+  <div class="map">${MAP_SVG}${STOPS.map((st, j) => `<button class="pin ${j === s ? "on" : ""}" style="left:${st[5] / 3.58}%;top:${st[6] / 3.2}%" aria-label="${j + 1}, ${st[0]}, ${STOP_DATES[j]}" data-stop="${j}">${j + 1}</button>`).join("")}</div>`;
+}
+function stopCard() {
+  const s = state.stop, days = DAYS.map((d, i) => d[0] === s ? i : -1).filter(i => i >= 0);
+  return `<section class="card"><div class="between"><h2>${s + 1} · ${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
   <p class="muted small" style="margin:4px 0 0">${ft(STOPS[s][4])}</p>
   ${days.map(i => `<div style="margin-top:10px"><b class="small" style="color:var(--mag)">${fmt(i)}</b>${legsHtml(DAYS[i][2])}<ul class="plan">${DAYS[i][1].map(p => `<li>${p}</li>`).join("")}</ul></div>`).join("")}
   <div class="between" style="margin-top:12px;align-items:center"><button class="pill" data-go-sights="${s}">Things to look for</button>
   <div class="row" style="gap:8px"><button class="round" aria-label="Previous stop" data-stop="${(s + 8) % 9}">‹</button><button class="round" aria-label="Next stop" data-stop="${(s + 1) % 9}">›</button></div></div></section>`;
 }
-function sightsView() {
+const mapView = () => mapArt() + stopCard();
+// Returns [stop page, checklist page]
+function sightPages(split) {
   const s = state.sightStop, done = store.get("sights", {})[s] || [];
-  return `<p class="eyebrow">${done.length} of ${SIGHTS[s].length} spotted</p><h1>Sights</h1>
-  <div class="chips" role="group" aria-label="Stops">${STOPS.map((st, j) => `<button class="chip" aria-pressed="${j === s}" data-sight-stop="${j}">${j + 1} ${st[1]}</button>`).join("")}</div>
-  <section class="card"><div class="between"><h2>${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
+  const head = `<p class="eyebrow">${done.length} of ${SIGHTS[s].length} spotted</p><h1>Sights</h1>`;
+  const list = `<section class="card"><div class="between"><h2>${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
   ${SIGHTS[s].map(([t, n, w], k) => { const on = done.includes(k);
     return `<div class="sight ${on ? "done" : ""}"><button class="check" aria-pressed="${on}" aria-label="${on ? "Spotted: " : "Mark as spotted: "}${t}" data-spot="${k}">${on ? "✓" : ""}</button>
     <div><div class="t"><b>${t}</b></div><div class="muted small">${n}</div>${w ? `<a class="small" href="https://en.wikipedia.org/wiki/${encodeURIComponent(w)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</div></div>`; }).join("")}</section>`;
+  if (split) return [head + `<div class="stoplist">${STOPS.map((st, j) => `<button class="hl" aria-pressed="${j === s}" data-sight-stop="${j}"><span class="between"><b>${st[0]}</b><span class="muted small">${STOP_DATES[j]}</span></span></button>`).join("")}</div>`, list];
+  return [`${head}
+  <div class="chips" role="group" aria-label="Stops">${STOPS.map((st, j) => `<button class="chip" aria-pressed="${j === s}" data-sight-stop="${j}">${j + 1} ${st[1]}</button>`).join("")}</div>` + list, ""];
 }
 function weatherView() {
   const t = Math.max(todayIndex(), 0), rows = DAYS.map((d, i) => [i, wxFor(i)]).filter(([i, w]) => w && i >= Math.min(t, LEN - 1));
@@ -489,14 +538,21 @@ function tipsView() {
   <p class="muted small" style="margin:12px 4px">Amounts are placeholders until the gratuity list arrives.</p>`;
 }
 const TABS = [["today","Today"],["map","Map"],["hikes","Hikes"],["sights","Sights"],["weather","Weather"],["tips","Tips"]];
+// The Duo is the only iPhone with a squarish screen. ?duo in the address shows its views on a computer
+const isDuo = () => /[?&]duo\b/.test(location.search) || (/iPhone/.test(navigator.userAgent) && (Math.max(screen.width, screen.height) / Math.min(screen.width, screen.height) < 1.6 || Math.min(innerWidth, innerHeight) > 500));
+const duoPose = () => !isDuo() ? "" : innerWidth > innerHeight && innerWidth > 560 ? "book" : innerWidth > 560 ? "tall" : "front";
 function render() {
-  const wide = matchMedia("(min-width:760px)").matches;
+  const duo = duoPose(), book = duo === "book", wide = !duo && matchMedia("(min-width:760px)").matches;
   if (wide && state.tab === "map") state.tab = "today";
   const main = document.getElementById("main"), s = stopOf(state.day);
-  document.documentElement.dataset.look = state.tab === "hikes" ? "explora" : state.tab === "today" && s >= 0 ? LOOKS[s][0] : "";
-  main.innerHTML = (navigator.onLine ? "" : `<p class="offline show">Offline. Showing saved trip and forecast.</p>`) +
-    ({ today: () => dayDetail(state.day), map: mapView, hikes: hikesView, sights: sightsView, weather: weatherView, tips: tipsView }[state.tab])();
-  document.getElementById("side").innerHTML = wide ? mapView() : "";
+  document.documentElement.dataset.look = state.tab === "hikes" ? "explora" : (state.tab === "today" || (book && ["weather", "tips"].includes(state.tab))) && s >= 0 ? LOOKS[s][0] : "";
+  const offline = navigator.onLine ? "" : `<p class="offline show">Offline. Showing saved trip and forecast.</p>`, i = state.day;
+  let left = wide ? mapView() : "", right;
+  if (book) [left, right] = { today: () => [cover(i), `${bigWidget(i) ? `<div class="glance">${bigWidget(i)}</div>` : ""}${details(i)}`], map: () => [mapArt(), stopCard()], hikes: () => hikePages(true), sights: () => sightPages(true), weather: () => [cover(i), weatherView()], tips: () => [cover(i), tipsView()] }[state.tab]();
+  else right = { today: () => duo === "tall" ? `${cover(i)}<div class="cols">${bigWidget(i)}${details(i)}</div>` : dayDetail(i), map: mapView, hikes: () => hikePages()[0], sights: () => sightPages()[0], weather: weatherView, tips: tipsView }[state.tab]();
+  document.documentElement.dataset.duo = duo;
+  main.innerHTML = offline + right;
+  document.getElementById("side").innerHTML = left;
   document.getElementById("tabs").innerHTML = TABS.filter(([k]) => !(wide && k === "map")).map(([k, l]) => `<button data-tab="${k}" ${k === state.tab ? 'aria-current="page"' : ""}>${svg(k, 26)}${l}</button>`).join("");
   document.getElementById("tabs").style.gridTemplateColumns = `repeat(${wide ? 5 : 6},1fr)`;
 }
@@ -511,14 +567,20 @@ document.addEventListener("click", e => {
   else if (d.spot) { const all = store.get("sights", {}), l = all[state.sightStop] || [], k = +d.spot; all[state.sightStop] = l.includes(k) ? l.filter(x => x !== k) : [...l, k]; store.set("sights", all); }
   else if (d.lodge) state.lodge = d.lodge;
   else if (d.hikeF) state.hikeF = d.hikeF;
+  else if (d.hike) state.hike = d.hike;
   else if (d.tipC) state.tipC = d.tipC;
   else if (d.tipN) state.tipN = Math.min(Math.max(state.tipN + +d.tipN, 1), 12);
   else return;
+  const pages = ["side", "main"].map(k => document.getElementById(k)), was = pages.map(p => p.scrollTop);
   render();
+  if (d.hike || d.spot || d.sightStop) pages.forEach((p, k) => { if (k === 0 || d.spot) p.scrollTop = was[k]; });
+  else pages.forEach(p => { p.scrollTop = 0; });
 });
 addEventListener("online", () => { render(); loadWeather(); });
 addEventListener("offline", render);
 matchMedia("(min-width:760px)").addEventListener("change", render);
+// Folding or turning the Duo only resizes the page
+addEventListener("resize", () => { if (duoPose() !== (document.documentElement.dataset.duo || "")) render(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { const t = clampDay(todayIndex()); if (state.day !== t && !state.moved) state.day = t; render(); if (!wx || Date.now() - wx.at > 3 * 36e5) loadWeather(); } });
 render();
 loadWeather();
