@@ -60,17 +60,8 @@ ul.plan li{margin:3px 0}
 .route .dot{width:10px;height:10px;border-radius:50%;background:#c9d5e3}
 .route .dot.past{background:var(--navy)}
 .route .dot.now{width:22px;height:22px;background:var(--mag);border:3px solid var(--bg)}
-.map{position:relative;width:100%;max-width:358px;aspect-ratio:358/320;border-radius:18px;overflow:hidden;margin:0 auto}
-.map svg{position:absolute;inset:0;width:100%;height:100%}
-.pin{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border-radius:50%;border:2px solid #fff;background:#17406b;color:#fff;font-weight:700;font-size:12px;padding:0;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.pin.on{background:#b8174f}
-.sight{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
-.sight:first-child{border-top:0}
 .check{width:44px;height:44px;border-radius:50%;border:2px solid #c4c7cd;background:transparent;display:grid;place-items:center;color:#fff;font-size:20px}
 .check[aria-pressed=true]{background:var(--ok);border-color:var(--ok)}
-.sight.done .t{text-decoration:line-through;opacity:.6}
-.wrow{display:grid;grid-template-columns:62px 1fr 34px 1fr 34px;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;font-size:15px}
-.wrow.today{background:var(--pink)}
 .bar{position:relative;height:6px;border-radius:3px;background:var(--line)}
 .bar i{position:absolute;top:0;bottom:0;border-radius:3px}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--line);border-radius:10px;padding:3px;gap:3px}
@@ -169,12 +160,70 @@ nav.tabs svg{width:26px;height:26px}
   .app{flex-direction:row}
   .side{display:block;width:44%;max-width:460px;border-right:1px solid var(--line);padding:calc(env(safe-area-inset-top) + 20px) 20px 110px;height:100vh;position:sticky;top:0;overflow:auto}
   main{max-width:none;padding-left:28px;padding-right:28px}
+  main .mapbox,main .tiles{margin-left:-28px;margin-right:-28px}
+  .side .mapbox{margin-left:-20px;margin-right:-20px}
+  .side .hero{margin-left:-20px;margin-right:-20px}
   .hero{margin-left:-28px;margin-right:-28px;padding-left:28px;padding-right:28px;height:calc(env(safe-area-inset-top) + 250px)}
   .tabs.wide-hide-map [data-tab=map]{display:none}
 }
+/* Map */
+:root{--sea:#d0e2ed;--land:#f2eadb;--ridge:#dccbae;--edge:#b9a98c}
+@media (prefers-color-scheme:dark){:root{--sea:#0f2130;--land:#2b2822;--ridge:#403a30;--edge:#6b604f}}
+[data-look=perdiz],[data-look=santiago]{--sea:#0f2130;--land:#2b2822;--ridge:#403a30;--edge:#6b604f}
+h1{font-family:var(--head);font-weight:var(--hw,700)}
+.mapbox{display:flex;justify-content:center;margin:calc(-20px - env(safe-area-inset-top)) -16px 0;background:linear-gradient(90deg,var(--sea) 50%,var(--land) 50%)}
+.map2{position:relative;width:min(100%,calc((100vh - 170px)*.7143));aspect-ratio:400/560}
+.map2 svg{display:block;width:100%;height:100%}
+.map2 text{font-size:12px;fill:var(--ink);paint-order:stroke;stroke:var(--land);stroke-width:3px;stroke-linejoin:round}
+.map2 .sea{stroke:var(--sea)}
+.map2 .d{fill:var(--gray)}
+.map2 .c{fill:var(--gray);letter-spacing:.12em;font-size:10px}
+.map2 header{position:absolute;left:16px;top:58%}
+.map2 h1{margin:0}
+.map2 .eyebrow{margin:0}
+.pic{position:absolute;width:48px;height:48px;margin:-24px 0 0 -24px;padding:0;border:3px solid #fff;border-radius:50%;background-position:50% 40%;background-size:cover;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.pic.on{width:60px;height:60px;margin:-30px 0 0 -30px;border-color:var(--mag)}
+.pic span{position:absolute;right:-7px;bottom:-5px;min-width:20px;height:20px;border-radius:10px;background:#17406b;color:#fff;font-size:12px;font-weight:700;line-height:20px}
+.pic.on span{background:var(--mag);color:var(--bg)}
+.hero.sub{margin-top:0;height:150px}
+.hero.sub h1{font-size:27px}
+.open{border:0;border-radius:99px;background:var(--line);color:var(--ink);padding:9px 14px;font-weight:600;font-size:14px;min-height:40px}
+/* Sights */
+.tiles{display:flex;gap:10px;overflow-x:auto;margin:12px -16px 0;padding:2px 16px 4px;scrollbar-width:none}
+.tile{position:relative;flex:none;width:104px;height:78px;border:0;padding:8px;border-radius:var(--r);overflow:hidden;background-size:cover;background-position:50% 40%;color:#fff;text-align:left;display:flex;flex-direction:column;justify-content:flex-end}
+.tile::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.72))}
+.tile>*{position:relative}
+.tile b{font-size:13px;line-height:1.15}
+.tile span{font-size:12px}
+.tile[aria-pressed=true]{outline:3px solid var(--mag);outline-offset:-3px}
+.see{display:grid;grid-template-columns:48px minmax(0,1fr) 44px;gap:12px;align-items:center;padding:11px 0;border-top:1px solid var(--line)}
+.see:first-of-type{border-top:0}
+.see .ico{width:48px;height:48px;border-radius:var(--r);background:var(--navy);color:var(--bg);display:grid;place-items:center}
+.see .links{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:3px;font-size:13px}
+.see .tag{font-weight:600;color:var(--mag)}
+.see.done .t{text-decoration:line-through;opacity:.6}
+.linkb{border:0;background:none;padding:0;color:var(--navy);text-decoration:underline;font-size:13px}
+/* Weather */
+.wr{display:grid;grid-template-columns:34px minmax(0,1fr) 58px 30px 52px 32px;gap:6px;align-items:center;padding:7px 4px;border-radius:var(--r);font-size:14px}
+.wr.today{background:var(--pink)}
+.wr .th{width:34px;height:34px;border-radius:50%;background-size:cover;background-position:50% 40%}
+.wr .nm{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Picking a hike */
+.pickday{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.pickday .chip{min-height:40px}
+.pickday .chip[aria-pressed=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
+.start{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:15px}
+.start input{font:600 17px/1.2 inherit;font-family:inherit;min-height:44px;min-width:118px;padding:6px 10px;border:1px solid var(--gray);border-radius:10px;background:var(--bg);color:var(--ink)}
+.mine{padding:12px 0;border-top:1px solid var(--line)}
+.mine:first-of-type{border-top:0}
+.mine h3{margin:0;font-size:20px;font-family:var(--head)}
+.w .left{font-weight:600;color:var(--mag)}
+.next{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--card);border-radius:var(--r);padding:9px 14px 9px 9px;margin-top:12px;min-height:56px}
+.next i{flex:none;width:40px;height:40px;border-radius:50%;background-size:cover;background-position:50% 40%}
+.next span{min-width:0;flex:1;font-size:14px;line-height:1.3}
 /* iPhone Duo only. book: open, sideways. tall: open, upright. front: closed. Other iPhones never get these */
 [data-duo]:not([data-duo=""]) main,[data-duo]:not([data-duo=""]) .side{padding-left:max(20px,env(safe-area-inset-left));padding-right:max(20px,env(safe-area-inset-right))}
-[data-duo]:not([data-duo=""]) .hero{margin-left:calc(-1*max(20px,env(safe-area-inset-left)));margin-right:calc(-1*max(20px,env(safe-area-inset-right)));padding-left:max(20px,env(safe-area-inset-left))}
+[data-duo]:not([data-duo=""]) .hero,[data-duo]:not([data-duo=""]) .mapbox{margin-left:calc(-1*max(20px,env(safe-area-inset-left)));margin-right:calc(-1*max(20px,env(safe-area-inset-right)));padding-left:max(20px,env(safe-area-inset-left))}
 [data-duo]:not([data-duo=""]) nav.tabs{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
 /* Two pages that split at the fold and scroll on their own */
 [data-duo=book] .app{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));height:100vh;height:100dvh;min-height:0}
@@ -182,7 +231,22 @@ nav.tabs svg{width:26px;height:26px}
 [data-duo=book] .side{border-right:1px solid var(--line)}
 [data-duo=book] main{padding-top:calc(env(safe-area-inset-top) + 48px)}
 [data-duo=book] main>:first-child{margin-top:0}
-[data-duo=book] .hero{height:calc(env(safe-area-inset-top) + 100dvh - 350px);min-height:170px}
+[data-duo=book] main>.hero:first-child{margin-top:calc(-48px - env(safe-area-inset-top));height:calc(env(safe-area-inset-top) + 190px)}
+[data-duo=book] main>.hero.sub:first-child h1{font-size:34px}
+[data-duo=book] main>.hero.short:first-child{height:calc(env(safe-area-inset-top) + 112px)}
+[data-duo=book] .map2{width:min(100%,calc((100vh - 60px)*.7143))}
+[data-duo=book] .side:has(.mapbox){padding-bottom:0}
+[data-duo=book] .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0;padding:0;overflow:visible}
+[data-duo=book] .tile{width:auto;height:calc((100vh - 200px)/3);min-height:84px;padding:10px}
+[data-duo=book] .tile b{font-size:15px}
+[data-duo=book] .see{padding:6px 0}
+[data-duo=book] .sees{margin:-6px 0}
+[data-duo=tall] .mapbox{margin-bottom:0}
+[data-duo=tall] .map2{width:min(100%,calc((100vh - 330px)*.7143))}
+[data-duo=tall] .daycards,[data-duo=tall] .sees{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+[data-duo=tall] .tile{width:136px;height:96px}
+[data-duo=front] .map2{width:min(100%,calc((100vh - 120px)*.7143))}
+[data-duo=book] .hero{height:calc(env(safe-area-inset-top) + 100dvh - 416px);min-height:150px}
 [data-duo=book] .route{margin-top:12px}
 [data-duo=book] .w{min-height:132px}
 [data-duo=book] nav.tabs{padding-top:4px;padding-bottom:calc(env(safe-area-inset-bottom) + 4px)}
@@ -204,7 +268,6 @@ nav.tabs svg{width:26px;height:26px}
 .hl{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);background:none;padding:11px 12px;min-height:44px}
 .hl[aria-pressed=true]{background:var(--navy);color:var(--bg);border-radius:var(--r)}
 .hl[aria-pressed=true] .muted{color:inherit}
-.stoplist{display:grid;gap:0;margin-top:4px}
 </style>
 </head>
 <body>
@@ -270,6 +333,34 @@ const DINNERS = {
   13:{picks:[["Tunupa","Luna Salada's restaurant","Luna Salada Hotel Uyuni"]],note:"The hotel has held a New Year's Eve buffet with a toast and fireworks. Ask if it's on."},
   14:{picks:[["Tayka del Desierto","The hotel restaurant, the only one out here","Tayka del Desierto"]]}
 };
+// Days you can pick a hike for, by lodge. Picks and start times stay on this phone
+const HIKE_DAYS = { v: [4, 5, 6], a: [16, 17] };
+const mins = t => { const [h, m] = t.split(":").map(Number); return h * 60 + m; };
+const clock = m => `${(Math.floor(m / 60) + 11) % 12 + 1}:${String(m % 60).padStart(2, "0")} ${m % 1440 < 720 ? "AM" : "PM"}`;
+const hikeMins = h => { const [a, b] = h[5].split(" h").map(x => +x || 0); return a * 60 + b; };
+const findHike = n => Object.values(HIKES).flatMap(v => v.list).find(h => h[0] === n);
+const picksFor = d => (store.get("picks", {})[d] || []).filter(p => findHike(p.n));
+const backAt = p => p.t ? clock(mins(p.t) + hikeMins(findHike(p.n))) : "";
+function savePicks(d, list) { const all = store.get("picks", {}); all[d] = list; store.set("picks", all); }
+// One full day or two half days. A new pick makes room for itself
+function togglePick(d, n) {
+  const now = picksFor(d), full = x => findHike(x)[3] === "Full-day";
+  if (now.some(p => p.n === n)) return savePicks(d, now.filter(p => p.n !== n));
+  savePicks(d, full(n) ? [{ n, t: "" }] : [...now.filter(p => !full(p.n)).slice(-1), { n, t: "" }]);
+}
+const dayTag = d => fmt(d, { weekday: "short", day: "numeric" }).split(" ").reverse().join(" ");
+const shut = (n, d) => n === "Huayra" && dayDate(d).getUTCDay() === 1;
+const startRow = (d, p) => `<div class="start"><label>Start <input type="time" value="${p.t}" data-time="${d}" data-name="${p.n}" aria-label="Start time for ${p.n}, ${fmt(d)}"></label><span data-back="${d}|${p.n}">${p.t ? `Back about <b>${backAt(p)}</b>` : "Ask your guide for the time"}</span></div>`;
+function pickRow(h, lodge) {
+  const days = HIKE_DAYS[lodge], on = days.filter(d => picksFor(d).some(p => p.n === h[0]));
+  return `<div class="pickday" role="group" aria-label="Pick ${h[0]} for a day"><span class="small muted">Pick for</span>${days.map(d => `<button class="chip" aria-pressed="${on.includes(d)}" data-pick="${h[0]}" data-on="${d}" ${shut(h[0], d) ? "disabled" : ""}>${on.includes(d) ? "✓ " : ""}${dayTag(d)}</button>`).join("")}</div>${on.map(d => startRow(d, picksFor(d).find(p => p.n === h[0]))).join("")}`;
+}
+function myHikes(d, title) {
+  const list = [...picksFor(d)].sort((a, b) => (a.t || "99").localeCompare(b.t || "99")), [a, b] = list;
+  const clash = b && a.t && b.t && mins(a.t) + hikeMins(findHike(a.n)) > mins(b.t);
+  return `<section class="w full"><h2>${title}</h2>${list.map(p => { const h = findHike(p.n); return `<div class="mine"><div class="between"><h3>${h[0]}</h3><span class="muted small">${h[2]} · ${h[4]} mi · ${h[5]}</span></div>${startRow(d, p)}<p class="small" style="margin:8px 0 0"><b>Also wear:</b> ${h[8]}</p><button class="linkb" style="min-height:36px" data-pick="${h[0]}" data-on="${d}">Remove</button></div>`; }).join("")}
+  ${clash ? `<p class="flag">These two overlap. Check the times with your guide.</p>` : ""}<button class="pill" style="align-self:flex-start" data-tab="hikes" data-lodge="${d > 7 ? "a" : "v"}">Change hike</button></section>`;
+}
 // One look per stop: [name, picture]
 const LOOKS = [["lima","lima"],["explora","valley"],["picchu","picchu"],["cusco","cusco"],["lapaz","lapaz"],["uyuni","uyuni"],["perdiz","perdiz"],["explora","atacama"],["santiago","santiago"]];
 // The small widget for each day: [label, value, note]
@@ -361,11 +452,23 @@ const SIGHTS = [
   [["El Tatio geysers","Steam at sunrise. Below freezing before dawn","El_Tatio"],["Laguna Cejar","You float in the very salty water","Salar_de_Atacama"],["Valle de la Luna","Sunset over dunes and salt ridges","Valle_de_la_Luna_(Chile)"],["Stargazing","Some of the clearest night skies anywhere","San_Pedro_de_Atacama"],["San Pedro church","Adobe church with a cactus-wood ceiling","Church_of_San_Pedro_de_Atacama"]],
   [["Cerro San Cristóbal","Funicular up for a view of the city and the Andes","San_Cristóbal_Hill"],["Mercado Central","Seafood lunch under an iron roof","Mercado_Central_de_Santiago"],["Barrio Lastarria","Cafés and small museums","Barrio_Lastarria"],["Plaza de Armas","Cathedral and street performers","Plaza_de_Armas_(Santiago)"],["Only if there's time","The flight leaves at 10:45 PM",""]]
 ];
+// Extra for each sight: [icon, when you see it, a hike that goes there]
+const SEEN = [
+  [["ruin"],["view"],["town"],["museum"],["church"]],
+  [["water","","Salineras"],["ruin","","Moray"],["ruin","","Senderito de Pisaq"],["ruin","Train station Dec 25","Ollantaytambo"],["town","","Kaytucha"]],
+  [["ruin","Dec 25 or 26"],["ruin","Dec 25 or 26"],["view","Dec 25 or 26"],["view","Dec 25 or 26"],["animal","Dec 25 or 26"]],
+  [["ruin"],["church"],["ruin"],["town"],["market"]],
+  [["view"],["market"],["ruin","Dec 29"],["rock","Dec 29"],["view"]],
+  [["cactus","Dec 30"],["water","After rain"],["view"],["town"],["rock"]],
+  [["train","Dec 30"],["rock","Jan 1"],["rock","Jan 2"],["water","Jan 2"],["sky","Jan 1"]],
+  [["water","Explora outing"],["water","Explora outing"],["rock"],["sky","Explora outing"],["church"]],
+  [["view"],["market"],["town"],["church"],["fly"]]
+];
 // Placeholder amounts until the gratuity numbers arrive.
 const TIPS = {
-  pe:{name:"Peru",rows:[["Restaurants","10% if not on the bill"],["Private guide, full day",15],["Driver, full day",7],["Train staff",5],["Housekeeping",3," a night"]]},
+  pe:{name:"Peru",rows:[["Restaurants","10% if not on the bill"],["Private guide, full day",15],["Driver, full day",7],["Train staff",5],["Housekeeping",3," a night"],["Explora lodge staff","US$100 a day","per room, Explora's own suggestion"]]},
   bo:{name:"Bolivia",rows:[["Restaurants","5 to 10%"],["Guide, full day",12],["4×4 driver, full day",8],["Lodge staff",3," a night"],["Porters",1,"","bag"]]},
-  cl:{name:"Chile",rows:[["Restaurants","10%, asked when you pay"],["Lodge guides",15],["Airport transfer",5],["Housekeeping",3," a night"],["Taxis","Round up"]]}
+  cl:{name:"Chile",rows:[["Restaurants","10%, asked when you pay"],["Lodge guides",15],["Airport transfer",5],["Housekeeping",3," a night"],["Taxis","Round up","no set tip"],["Explora lodge staff","US$100 a day","per room, Explora's own suggestion"]]}
 };
 const ICON = {
   fly:'<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>',
@@ -375,12 +478,46 @@ const ICON = {
   today:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
   map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
   hikes:'<path d="M2.5 19 9 7.5l4.2 7L15.5 11l6 8z"/><path d="m7 11 2 1.6 2-1.6"/>',
+  ruin:'<path d="M3 20h18M5 20v-4h14v4M7 16v-4h10v4M9 12V8h6v4"/>',
+  view:'<path d="m2.5 19 6-10 4 6.5 2.5-4 6.5 7.5z"/><circle cx="17" cy="6" r="1.8"/>',
+  town:'<path d="M3 20V11l5-4 5 4v9M13 20v-7l4-3 4 3v7M3 20h18M7 20v-4h2v4"/>',
+  museum:'<path d="M3 9.5 12 4l9 5.5zM5 9.5V18M10 9.5V18M14 9.5V18M19 9.5V18M3 20.5h18"/>',
+  church:'<path d="M12 2.5v5M10 4.5h4M6 20.5V12l6-4.5 6 4.5v8.5zM10.5 20.5V16h3v4.5"/>',
+  market:'<path d="M4 9.5 5.5 4h13L20 9.5M4 9.5a2.7 2.7 0 0 0 5.3 0 2.7 2.7 0 0 0 5.4 0 2.7 2.7 0 0 0 5.3 0M5.5 12.5v8h13v-8"/>',
+  water:'<path d="M3 8c3-3 6 3 9 0s6 3 9 0M3 13c3-3 6 3 9 0s6 3 9 0M3 18c3-3 6 3 9 0s6 3 9 0"/>',
+  animal:'<path d="M8 20.5v-6l-1-2V4.5l1.5 1L10 4.5v5.5h7.5a2 2 0 0 1 2 2v8.5M16 20.5v-4h-4.5v4"/>',
+  rock:'<path d="M9.5 20.5 11 13 6 9.5 8 4.5l6.5-1 4.5 4.5-1.5 4-3.5 1.5 1.5 7zM4 20.5h16"/>',
+  cactus:'<path d="M12 20.5V4.5M12 14.5H8.5a2 2 0 0 1-2-2V9M12 12h3.5a2 2 0 0 0 2-2V7.5M7 20.5h10"/>',
+  sky:'<path d="M20 14.5A8.5 8.5 0 1 1 9.5 4a7 7 0 0 0 10.5 10.5z"/><path d="M16 4v3M14.5 5.5h3"/>',
   sights:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',
   weather:'<circle cx="9" cy="9" r="3.5"/><path d="M9 2.5v1.5M2.5 9H4M4.4 4.4l1 1M13.6 4.4l-1 1"/><path d="M8 20h9a3.5 3.5 0 0 0 0-7 5 5 0 0 0-9.6 1.4A2.8 2.8 0 0 0 8 20z"/>',
   tips:'<ellipse cx="12" cy="7" rx="7" ry="3"/><path d="M5 7v5c0 1.7 3.1 3 7 3s7-1.3 7-3V7M5 12v5c0 1.7 3.1 3 7 3s7-1.3 7-3v-5"/>'
 };
 const svg = (k, s = 18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>`;
-const MAP_SVG = `<svg viewBox="0 0 358 320" role="img" aria-label="Route through Peru, Bolivia and Chile"><rect width="358" height="320" fill="#dbe7f3"/><polygon points="-2.7,-40.6 15.5,-14.3 28.0,0.0 38.2,14.3 39.3,20.3 47.3,31.0 57.5,47.8 59.8,62.1 66.6,76.4 81.3,93.1 97.2,105.1 113.1,114.6 131.3,124.2 149.5,133.7 167.6,145.7 179.0,157.6 193.8,170.7 196.0,191.0 198.3,214.9 199.4,236.4 197.2,260.3 191.5,284.2 192.6,297.3 190.4,312.8 188.1,353.4 406.1,353.4 406.1,-40.6" fill="#f3eee4"/><polyline points="211.5,-6.0 231.2,31.0 222.1,66.9 216.5,97.9 224.4,126.6 213.1,150.4 193.1,170.7" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polyline points="213.1,150.4 223.3,176.7 231.2,200.6 234.6,222.1 242.6,241.2 246.0,257.9 249.9,277.7 265.3,279.4 274.4,267.5 299.4,260.3 331.2,257.9 365.2,267.5" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polyline points="265.3,279.4 264.2,300.9 238.0,324.8" fill="none" stroke="#b9ad9a" stroke-dasharray="3 3"/><polygon points="207.4,96.7 216.5,102.7 223.3,111.0 230.1,119.4 227.8,125.4 219.9,119.4 210.8,113.4 202.8,105.1" fill="#a9c6e4"/><ellipse cx="256.2" cy="213.7" rx="18.2" ry="10.7" fill="#fff" stroke="#cdd5de"/><path d="M41.8,20.3 Q93.0,58.7 157.0,55.6" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M157.0,55.6 Q187.6,106.7 243.7,126.6" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><path d="M243.7,126.6 Q241.7,179.2 273.7,221.1" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><polyline points="273.7,221.1 256.2,234.0 248.3,250.7 251.7,262.7 251.0,276.8 242.6,279.6 226.0,268.7" fill="none" stroke="#17406b" stroke-width="2.2" stroke-linejoin="round"/><path d="M226.0,268.7 Q213.8,291.2 218.7,316.4" fill="none" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><line x1="157.0" y1="55.6" x2="236.6" y2="67.5" stroke="#8a8f98" stroke-width="0.8"/><circle cx="294" cy="76" r="60" fill="#f3eee4" stroke="#fff" stroke-width="3"/><polyline points="267.3,59.2 293.1,68.5 305.6,73.2 318.9,93.8" fill="none" stroke="#17406b" stroke-width="2.2"/><text x="294" y="12" text-anchor="middle" font-size="11" fill="#5b6470">Cusco area</text><g font-size="10" fill="#8f8572" font-weight="600" letter-spacing="1"><text x="92.7" y="81.2">PERU</text><text x="288.0" y="171.9">BOLIVIA</text><text x="202.8" y="195.8" text-anchor="middle">CHILE</text></g><g font-size="10" fill="#6f8aa6" font-style="italic"><text x="54.1" y="181.5">Pacific</text><text x="174.5" y="95.5">Titicaca</text></g><circle cx="157" cy="55.6" r="5" fill="#17406b" stroke="#fff" stroke-width="2"/><g font-size="10" fill="#5b6470"><line x1="12" y1="303" x2="32" y2="303" stroke="#17406b" stroke-width="1.6" stroke-dasharray="4 4"/><text x="37" y="306">Flight</text><line x1="74" y1="303" x2="94" y2="303" stroke="#17406b" stroke-width="2.2"/><text x="99" y="306">Road or rail</text></g></svg>`;
+// Map: longitude and latitude to the 400 by 560 drawing
+const at = (lon, lat) => [Math.round((lon + 82) * 190) / 10, Math.round((-8.5 - lat) * 203) / 10];
+const line = pts => pts.map(p => at(...p).join(",")).join(" ");
+const COAST = [[-79.2,-8.2],[-78.35,-9.5],[-77.6,-11],[-77.15,-12.05],[-76.5,-13],[-76.2,-13.9],[-75.2,-15.3],[-74.2,-15.9],[-72.7,-16.6],[-71.3,-17.6],[-70.33,-18.5],[-70.15,-20.2],[-70.2,-22.1],[-70.4,-23.6],[-70.5,-25.4],[-70.85,-27.1],[-71.2,-28.5],[-71.35,-29.9],[-71.65,-31.5],[-71.6,-33],[-72,-34.4],[-72.7,-36.2]];
+const BORDERS = [[[-70.6,-8.2],[-70.6,-11],[-69.5,-10.95],[-68.65,-12.5],[-69,-14.2],[-69.4,-15.6],[-69,-16.3],[-69.5,-17.5],[-70.38,-18.35]], [[-69.5,-10.95],[-66.6,-9.9],[-65.3,-9.8],[-65.3,-11.2],[-64.3,-12.5],[-60.8,-13.6]], [[-69.5,-17.5],[-69,-18.2],[-68.4,-19.4],[-68.7,-20.1],[-68.2,-21.6],[-67.85,-22.85],[-67,-22.7],[-66.2,-21.8],[-65,-22.1],[-62.8,-22],[-60.8,-22.3]], [[-67.85,-22.85],[-67.3,-24],[-68.4,-24.6],[-68.55,-26.9],[-69.6,-28.4],[-69.9,-30.2],[-70.4,-31.9],[-69.9,-33.3],[-70.4,-35],[-71,-36.2]]];
+const PEAKS = [[-77.5,-9.3],[-76.6,-10.6],[-75.8,-11.8],[-74.6,-12.9],[-73.4,-14],[-72.2,-15.2],[-70.9,-14.4],[-70.6,-16.6],[-68.2,-15.7],[-67.2,-17],[-66.3,-18.2],[-68.9,-17.9],[-65.8,-20],[-66.6,-23.6],[-67.6,-25.3],[-68.6,-26.2],[-68.9,-28.3],[-69.3,-29.6],[-69.6,-31.2],[-69.5,-32.6],[-69.9,-34.4]];
+// Where each picture sits, and whether its name goes above it
+const SPOTS = [[38,92],[122,66,1],[212,66,1],[298,72,1],[340,152],[354,236],[354,322],[168,304],[116,500]];
+const PIN_OF = [0,2,1,3,4,5,6,7,8]; // Machu Picchu sits left of the Sacred Valley
+const spot = j => SPOTS[PIN_OF[j]];
+const arc = (a, b, k) => { const [x, y] = at(...a), [u, v] = at(...b); return `M${x},${y} Q${(x + u) / 2 + (v - y) * k},${(y + v) / 2 - (u - x) * k} ${u},${v}`; };
+const mapSvg = () => { const L = j => [STOPS[j][3], STOPS[j][2]], calama = [-68.93, -22.47];
+  return `<svg viewBox="0 0 400 560" role="img" aria-label="Route through Peru, Bolivia and Chile"><rect width="400" height="560" fill="var(--land)"/><polygon points="0,0 ${line(COAST)} 0,560" fill="var(--sea)"/>
+  ${PEAKS.map(p => { const [x, y] = at(...p); return `<path d="M${x - 13},${y + 8} L${x},${y - 11} L${x + 13},${y + 8}Z" fill="var(--ridge)"/>`; }).join("")}
+  <polygon points="${line([[-70,-15.3],[-69.4,-15.6],[-68.8,-16.3],[-69.1,-16.6],[-69.8,-15.9]])}" fill="var(--sea)"/><ellipse cx="272" cy="237" rx="17" ry="11" fill="#fff" stroke="var(--edge)" stroke-width=".6"/>
+  ${BORDERS.map(b => `<polyline points="${line(b)}" fill="none" stroke="var(--edge)" stroke-width="1" stroke-dasharray="3 3"/>`).join("")}
+  <text class="c" x="118" y="152">PERU</text><text class="c" x="262" y="138">BOLIVIA</text><text class="c" x="300" y="440">ARGENTINA</text><text class="c" transform="translate(222 372) rotate(90)">CHILE</text>
+  ${STOPS.map((_, j) => { const [x, y] = at(...L(j)), [u, v] = spot(j); return `<line x1="${x}" y1="${y}" x2="${u}" y2="${v}" stroke="var(--gray)" stroke-width="1"/>`; }).join("")}
+  <g fill="none" stroke="var(--navy)" stroke-width="2.4" stroke-linecap="round"><path stroke-dasharray="1 6" d="${arc(L(0), L(3), .18)} ${arc(L(3), L(4), .12)} ${arc(L(4), L(5), .12)} ${arc(calama, L(8), -.1)}"/><polyline points="${line([L(3), L(1), L(2)])}"/><polyline points="${line([L(5), [-67.6,-20.3], L(6), [-67.8,-22.3], L(7), calama])}"/></g>
+  ${STOPS.map((_, j) => { const [x, y] = at(...L(j)); return `<circle cx="${x}" cy="${y}" r="${j === state.stop ? 6 : 4}" fill="${j === state.stop ? "var(--mag)" : "var(--navy)"}" stroke="var(--land)" stroke-width="1.5"/>`; }).join("")}
+  ${STOPS.map((st, j) => { const [u, v, up] = spot(j), c = [0, 7, 8].includes(j) ? ' class="sea"' : "", y = up ? v - 36 : v + 44; return `<text${c} x="${u}" y="${y}" text-anchor="middle" font-weight="700">${st[1]}</text>`; }).join("")}
+  <g><line x1="16" y1="430" x2="38" y2="430" stroke="var(--navy)" stroke-width="2.4" stroke-dasharray="1 6" stroke-linecap="round"/><text class="sea d" x="44" y="434">Flight</text><line x1="16" y1="448" x2="38" y2="448" stroke="var(--navy)" stroke-width="2.4"/><text class="sea d" x="44" y="452">Road or rail</text></g></svg>`; };
+const STAYS = ["Hotel B","Explora Valle Sagrado","Inkaterra","Hotel Monasterio","Atix","Luna Salada","Tayka del Desierto","Explora Atacama",""];
+const art = s => `art/${LOOKS[s][1]}.svg`;
 
 const store = { get: (k, f) => { try { return JSON.parse(localStorage.getItem(k)) ?? f; } catch { return f; } }, set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
 const todayIndex = () => { const d = new Date(); return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5 - START; };
@@ -392,7 +529,7 @@ const stopOf = i => DAYS[i][0];
 const nameOf = s => s < 0 ? "Home" : STOPS[s][0];
 const ft = n => n.toLocaleString("en-US") + " ft";
 
-let state = { tab: location.hash.slice(1) || "today", day: clampDay(todayIndex()), stop: Math.max(stopOf(clampDay(todayIndex())), 0), sightStop: Math.max(stopOf(clampDay(todayIndex())), 0), tipC: "pe", tipN: 7, lodge: todayIndex() > 7 ? "a" : "v", hikeF: "all" };
+let state = { tab: location.hash.slice(1) || "today", day: clampDay(todayIndex()), stop: Math.max(stopOf(clampDay(todayIndex())), 0), sightStop: Math.max(stopOf(clampDay(todayIndex())), 0), tipC: ["pe","pe","pe","pe","bo","bo","bo","cl","cl"][Math.max(stopOf(clampDay(todayIndex())), 0)], tipN: 7, lodge: todayIndex() > 7 ? "a" : "v", hikeF: "all" };
 if (!["today","map","hikes","sights","weather","tips"].includes(state.tab)) state.tab = "today";
 
 // Weather: Open-Meteo, cached so it shows offline. Only days the forecast covers.
@@ -441,22 +578,37 @@ const bars = h => { const n = { High: 3, Some: 2, Little: 1, None: 0 }[h]; retur
 function bigWidget(i) {
   if (i === 1 || i === 2) { const d = DINNERS[i]; return `<section class="w full menu"><h2>Dinner in Barranco</h2>${d.picks.map(([n, w, q]) => `<div class="dish"><b>${n}</b> <a class="small" href="${mapLink(q)}" target="_blank" rel="noopener">Map</a><div class="muted small">${w}</div></div>`).join("")}<p class="n">${d.note}</p></section>`; }
   if (LINES[i]) return `<section class="w full"><h2>${LINES[i][0]}</h2><ol class="stops">${LINES[i][1].map(([p, t, n]) => `<li>${t ? `<span class="t">${t}</span>` : ""}<b>${p}</b><span class="leg2">${n}</span></li>`).join("")}</ol></section>`;
-  if (PICKS[i]) { const [k, title, names] = PICKS[i]; return `<section class="w full"><h2>${title}</h2>${names.map(n => HIKES[k].list.find(h => h[0] === n)).map(h => `<div class="pick"><div class="between"><b>${h[0]}</b><span class="muted small">${h[2]} · ${h[4]} mi</span></div><div class="muted small">${h[1]}</div></div>`).join("")}<div style="margin-top:8px"><button class="pill" data-tab="hikes" data-lodge="${k}">See all ${HIKES[k].list.length} hikes</button></div></section>`; }
+  const hd = [3, 15].includes(i) ? i + 1 : i;
+  if (picksFor(hd).length) return myHikes(hd, hd === i ? "Your hike" : "Your hike tomorrow");
+  if (PICKS[i]) { const [k, title, names] = PICKS[i]; return `<section class="w full"><h2>${title}</h2>${names.map(n => HIKES[k].list.find(h => h[0] === n)).map(h => `<div class="pick"><div class="between"><b>${h[0]}</b><span class="muted small">${h[2]} · ${h[4]} mi</span></div><div class="muted small">${h[1]}</div><button class="chip" style="margin-top:6px;min-height:40px" data-pick="${h[0]}" data-on="${hd}">Pick for ${dayTag(hd)}</button></div>`).join("")}<div style="margin-top:8px"><button class="pill" data-tab="hikes" data-lodge="${k}">See all ${HIKES[k].list.length} hikes</button></div></section>`; }
   if (i === 9) return `<section class="w full"><h2>Your day in Cusco</h2><div class="parts"><div><b>Morning</b>Private city walk</div><div><b>Afternoon</b>Free time</div><div><b>Evening</b>Planetarium and Inca astronomy</div></div></section>`;
   if (i === 13) return `<section class="w full mirror"><div class="big">2027</div><div class="big flip" aria-hidden="true">2027</div><p>starts tonight, out on the salt</p></section>`;
   if (i === 14) return `<section class="w full"><h2>The highest night of the trip</h2>${profile()}<p class="n">Go slow, drink water and sleep warm.</p></section>`;
   if (i === 18) return `<section class="w full board"><p class="n" style="margin:0 0 8px">Leaving Santiago tonight</p><div class="f"><span>7:25 PM</span><span>Quito</span><span>LA624</span></div><div class="f"><span>10:45 PM</span><span>Houston</span><span>UA846</span></div></section>`;
   return "";
 }
+// "in 2 h 10 min" for a time on trip day d. Only within a day of it
+function timeLeft(d, v) {
+  const [, h, m, ap] = v.match(/(\d+):(\d+) ([AP]M)/) || []; if (!h) return "";
+  const now = new Date(), left = (d - todayIndex()) * 1440 + (h % 12 + (ap === "PM" ? 12 : 0)) * 60 + +m - now.getHours() * 60 - now.getMinutes();
+  return left > 1440 || left < -600 ? "" : left < 0 ? "Earlier today. " : `In ${left >= 60 ? `${Math.floor(left / 60)} h ` : ""}${left % 60} min. `;
+}
 function smallWidgets(i) {
-  const s = stopOf(i), w = wxFor(i), [k, v, n] = GLANCE[i];
+  const s = stopOf(i), w = wxFor(i), p = [...picksFor(i)].sort((a, b) => (a.t || "99").localeCompare(b.t || "99"))[0];
+  const [k, v, n] = p ? ["Your hike", p.t ? clock(mins(p.t)) : p.n, p.t ? `${p.n}, back about ${backAt(p)}` : "Add the time from your guide"] : GLANCE[i];
   const first = w ? `<section class="w"><span class="k">${STOPS[s]?.[1] ?? "Home"}</span><div class="v">${w.hi}°F</div><div class="n"><span aria-hidden="true">${wxKind(w.code)[1]}</span> ${wxKind(w.code)[0]}${w.rain != null ? `, ${w.rain}% rain` : ""}<br>Low ${w.lo}°F</div></section>`
     : s >= 0 ? `<section class="w"><span class="k">Altitude</span><div class="v">${ft(STOPS[s][4])}</div><div class="n">${i - Math.max(todayIndex(), 0) > 15 ? "Forecast shows up about 2 weeks ahead" : "No forecast saved for this day yet"}</div></section>` : "";
-  return `${first}<section class="w"><span class="k">${k}</span><div class="v ${v.length > 9 ? "long" : ""}">${v}</div><div class="n">${n}</div></section>`;
+  return `${first}<section class="w"><span class="k">${k}</span><div class="v ${v.length > 9 ? "long" : ""}">${v}</div><div class="n">${/\d [AP]M$/.test(v) && !(i === 11 || i === 2) || /tomorrow/.test(k) ? `<span class="left" data-at="${i + (/tomorrow/.test(k) ? 1 : 0)}|${v}">${timeLeft(i + (/tomorrow/.test(k) ? 1 : 0), v)}</span>` : ""}${n}</div></section>`;
+}
+// A strip for the day after, which opens it
+function nextWidget(i) {
+  if (i >= LEN - 1) return "";
+  const s = stopOf(i + 1), p = picksFor(i + 1)[0];
+  return `<button class="next" data-day="${i + 1}">${s >= 0 ? `<i style="background-image:url(${art(s)})"></i>` : ""}<span><b>${fmt(i + 1)} · ${s >= 0 ? STOPS[s][1] : "Home"}</b><br>${p ? `${p.n}${p.t ? `, ${clock(mins(p.t))}` : ""}` : DAYS[i + 1][1][0]}</span><span aria-hidden="true" style="flex:none">›</span></button>`;
 }
 const hikeFacts = ([, , , len, mi, hr, up, top, wear, h, what, page]) => `<dl class="facts"><dt>Length</dt><dd>${mi} mi, ${hr}, ${len.toLowerCase()}</dd>${up !== "—" ? `<dt>Climb</dt><dd>${up} ft${top !== "—" ? `, top ${top} ft` : ""}</dd>` : ""}<dt>Also wear</dt><dd>${wear}</dd><dt>History</dt><dd>${bars(h)}<b>${h}</b> · ${what}</dd></dl>
     <p class="small"><a href="https://www.explora.com/explorations/${page}/" target="_blank" rel="noopener">See it on explora.com</a></p>`;
-const hikeNote = `<p class="muted small" style="margin:12px 4px">Hike facts are from explora.com on Dec 21. The history level and extra things to wear are our own read of each hike. The lodge decides what runs each day.</p>`;
+const hikeNote = `<p class="muted small" style="margin:12px 4px">Hike facts are from explora.com on Dec 21. The history level and extra things to wear are our own read of each hike. The lodge decides what runs each day, and Explora doesn't publish start times, so type in the one your guide gives you. Guests at Atacama mention about 8 AM and 4 PM. Picks stay on this phone.</p>`;
 // Returns [list page, detail page]
 function hikePages(split) {
   const L = HIKES[state.lodge], F = { all: ["All", () => true], history: ["Best for history", h => ["High", "Some"].includes(h[9])], easy: ["Easy", h => h[2] === "Easy"], half: ["Half-day", h => h[3] === "Half-day"] };
@@ -465,10 +617,10 @@ function hikePages(split) {
   <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px" role="group" aria-label="Lodge">${Object.entries(HIKES).map(([k, v]) => `<button aria-pressed="${k === state.lodge}" data-lodge="${k}">${v.name}</button>`).join("")}</div>
   <div class="chips" role="group" aria-label="Show">${Object.entries(F).map(([k, v]) => `<button class="chip" aria-pressed="${k === state.hikeF}" data-hike-f="${k}">${v[0]}</button>`).join("")}</div>`;
   const gear = `<section class="card"><h2>Wear on every hike</h2><p class="small" style="margin:6px 0 0">${L.wear}</p><p class="flag">${L.note}</p></section>`;
-  if (!split) return [head + gear + `<section class="card">${list.map(h => `<article class="hike"><div class="between"><h3>${h[0]}</h3><b class="small">${h[2]}</b></div><p>${h[1]}</p>${hikeFacts(h)}</article>`).join("")}</section>` + hikeNote, ""];
+  if (!split) return [head + gear + `<section class="card">${list.map(h => `<article class="hike"><div class="between"><h3>${h[0]}</h3><b class="small">${h[2]}</b></div><p>${h[1]}</p>${hikeFacts(h)}${pickRow(h, state.lodge)}</article>`).join("")}</section>` + hikeNote, ""];
   const on = list.find(h => h[0] === state.hike) || list[0];
-  return [head + list.map(h => `<button class="hl" aria-pressed="${h === on}" data-hike="${h[0]}"><span class="between"><b>${h[0]}</b><span class="muted small">${h[2]} · ${h[4]} mi</span></span></button>`).join(""),
-    `<section class="card"><div class="between"><h2 style="font-size:24px">${on[0]}</h2><b class="small">${on[2]}</b></div><p>${on[1]}</p>${hikeFacts(on)}</section>${gear}${hikeNote}`];
+  return [head + list.map(h => `<button class="hl" aria-pressed="${h === on}" data-hike="${h[0]}"><span class="between"><b>${h[0]}</b><span class="muted small">${HIKE_DAYS[state.lodge].filter(d => picksFor(d).some(p => p.n === h[0])).map(d => `✓ ${dayTag(d)} · `).join("")}${h[2]} · ${h[4]} mi</span></span></button>`).join(""),
+    `<section class="card"><div class="between"><h2 style="font-size:24px">${on[0]}</h2><b class="small">${on[2]}</b></div><p>${on[1]}</p>${pickRow(on, state.lodge)}${hikeFacts(on)}</section>${gear}${hikeNote}`];
 }
 // The cover: picture, route, day buttons and the two small widgets
 function cover(i, big = "") {
@@ -479,7 +631,7 @@ function cover(i, big = "") {
   <h1>${nameOf(s)}</h1>${s >= 0 ? `<p class="up">${ft(STOPS[s][4])} up${STOPS[s][4] > 9000 ? " · drink water, go slow" : ""}</p>` : ""}</header>
   ${route(i)}
   <div class="daynav"><button class="navbtn" aria-label="Previous day" data-day="${i - 1}" ${i === 0 ? "disabled" : ""}>‹ ${i > 0 ? fmt(i - 1, { month: "short", day: "numeric" }) : ""}</button><button class="navbtn" aria-label="Next day" data-day="${i + 1}" ${i === LEN - 1 ? "disabled" : ""}>${i < LEN - 1 ? fmt(i + 1, { month: "short", day: "numeric" }) : ""} ›</button></div>
-  <div class="glance">${smallWidgets(i)}${big}</div>`;
+  <div class="glance">${smallWidgets(i)}${big}</div>${nextWidget(i)}`;
 }
 function details(i) {
   const [s, plan, legs] = DAYS[i];
@@ -492,30 +644,28 @@ function details(i) {
 }
 const dayDetail = i => cover(i, bigWidget(i)) + details(i);
 function mapArt() {
-  const s = state.stop;
-  return `<p class="eyebrow">9 stops · Dec 19 to Jan 5</p><h1>Map</h1>
-  <div class="map">${MAP_SVG}${STOPS.map((st, j) => `<button class="pin ${j === s ? "on" : ""}" style="left:${st[5] / 3.58}%;top:${st[6] / 3.2}%" aria-label="${j + 1}, ${st[0]}, ${STOP_DATES[j]}" data-stop="${j}">${j + 1}</button>`).join("")}</div>`;
+  return `<div class="mapbox"><div class="map2">${mapSvg()}<header><p class="eyebrow">9 stops</p><h1>Map</h1></header>${STOPS.map((st, j) => { const [u, v] = spot(j); return `<button class="pic ${j === state.stop ? "on" : ""}" style="left:${u / 4}%;top:${v / 5.6}%;background-image:url(${art(j)})" aria-label="${j + 1}, ${st[0]}, ${STOP_DATES[j]}" aria-pressed="${j === state.stop}" data-stop="${j}"><span>${j + 1}</span></button>`; }).join("")}</div></div>`;
 }
 function stopCard() {
   const s = state.stop, days = DAYS.map((d, i) => d[0] === s ? i : -1).filter(i => i >= 0);
-  return `<section class="card"><div class="between"><h2>${s + 1} · ${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
-  <p class="muted small" style="margin:4px 0 0">${ft(STOPS[s][4])}</p>
-  ${days.map(i => `<div style="margin-top:10px"><b class="small" style="color:var(--mag)">${fmt(i)}</b>${legsHtml(DAYS[i][2])}<ul class="plan">${DAYS[i][1].map(p => `<li>${p}</li>`).join("")}</ul></div>`).join("")}
+  return `<header class="hero sub"><img src="${art(s)}" alt=""><p class="eyebrow">Stop ${s + 1} · ${STOP_DATES[s]}</p><h1>${STOPS[s][0]}</h1><p class="up">${ft(STOPS[s][4])} up${STAYS[s] ? ` · ${STAYS[s]}` : ""}</p></header>
+  <div class="daycards">${days.map(i => `<section class="card"><div class="between" style="align-items:center"><h2>${fmt(i)}</h2><button class="open" data-open="${i}">Open day</button></div>${DAYS[i][2].length ? legsHtml(DAYS[i][2]) : ""}<ul class="plan">${DAYS[i][1].map(p => `<li>${p}</li>`).join("")}${picksFor(i).map(p => `<li><b>${p.n}</b>${p.t ? `, ${clock(mins(p.t))}` : ""}</li>`).join("")}</ul></section>`).join("")}</div>
   <div class="between" style="margin-top:12px;align-items:center"><button class="pill" data-go-sights="${s}">Things to look for</button>
-  <div class="row" style="gap:8px"><button class="round" aria-label="Previous stop" data-stop="${(s + 8) % 9}">‹</button><button class="round" aria-label="Next stop" data-stop="${(s + 1) % 9}">›</button></div></div></section>`;
+  <div class="row" style="gap:8px"><button class="round" aria-label="Previous stop" data-stop="${(s + 8) % 9}">‹</button><button class="round" aria-label="Next stop" data-stop="${(s + 1) % 9}">›</button></div></div>`;
 }
 const mapView = () => mapArt() + stopCard();
 // Returns [stop page, checklist page]
 function sightPages(split) {
   const s = state.sightStop, done = store.get("sights", {})[s] || [];
-  const head = `<p class="eyebrow">${done.length} of ${SIGHTS[s].length} spotted</p><h1>Sights</h1>`;
-  const list = `<section class="card"><div class="between"><h2>${STOPS[s][0]}</h2><span class="muted small">${STOP_DATES[s]}</span></div>
-  ${SIGHTS[s].map(([t, n, w], k) => { const on = done.includes(k);
-    return `<div class="sight ${on ? "done" : ""}"><button class="check" aria-pressed="${on}" aria-label="${on ? "Spotted: " : "Mark as spotted: "}${t}" data-spot="${k}">${on ? "✓" : ""}</button>
-    <div><div class="t"><b>${t}</b></div><div class="muted small">${n}</div>${w ? `<a class="small" href="https://en.wikipedia.org/wiki/${encodeURIComponent(w)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</div></div>`; }).join("")}</section>`;
-  if (split) return [head + `<div class="stoplist">${STOPS.map((st, j) => `<button class="hl" aria-pressed="${j === s}" data-sight-stop="${j}"><span class="between"><b>${st[0]}</b><span class="muted small">${STOP_DATES[j]}</span></span></button>`).join("")}</div>`, list];
-  return [`${head}
-  <div class="chips" role="group" aria-label="Stops">${STOPS.map((st, j) => `<button class="chip" aria-pressed="${j === s}" data-sight-stop="${j}">${j + 1} ${st[1]}</button>`).join("")}</div>` + list, ""];
+  const spotted = store.get("sights", {}), count = j => (spotted[j] || []).length;
+  const tiles = `<div class="tiles" role="group" aria-label="Stops">${STOPS.map((st, j) => `<button class="tile" aria-pressed="${j === s}" style="background-image:url(${art(j)})" data-sight-stop="${j}"><b>${st[1]}</b><span>${count(j)} of ${SIGHTS[j].length}</span></button>`).join("")}</div>`;
+  const list = `<section class="card"><div class="sees">${SIGHTS[s].map(([t, n, w], k) => { const on = done.includes(k), [ic, when, hike] = SEEN[s][k];
+    return `<div class="see ${on ? "done" : ""}"><span class="ico">${svg(ic, 26)}</span><div><div class="t"><b>${t}</b></div><div class="muted small">${n}</div><div class="links">${when ? `<span class="tag">${when}</span>` : ""}${hike ? `<button class="linkb" data-see-hike="${hike}">Hike there</button>` : ""}${w ? `<a href="${mapLink(`${t} ${STOPS[s][0]}`)}" target="_blank" rel="noopener">Map</a><a href="https://en.wikipedia.org/wiki/${encodeURIComponent(w)}" target="_blank" rel="noopener">Wikipedia</a>` : ""}</div></div>
+    <button class="check" aria-pressed="${on}" aria-label="${on ? "Spotted: " : "Mark as spotted: "}${t}" data-spot="${k}">${on ? "✓" : ""}</button></div>`; }).join("")}</div></section>`;
+  const total = STOPS.reduce((a, _, j) => a + count(j), 0), all = SIGHTS.reduce((a, x) => a + x.length, 0);
+  const hero = (title, line) => `<header class="hero sub short"><img src="${art(s)}" alt=""><p class="eyebrow">${line}</p><h1>${title}</h1></header>`;
+  if (split) return [`<p class="eyebrow">${total} of ${all} spotted</p><h1>Sights</h1>${tiles}`, hero(STOPS[s][0], `${STOP_DATES[s]} · ${done.length} of ${SIGHTS[s].length} spotted`) + list];
+  return [`<header class="hero"><img src="${art(s)}" alt=""><p class="eyebrow">Sights · ${done.length} of ${SIGHTS[s].length} spotted</p><h1>${STOPS[s][0]}</h1><p class="up">${STOP_DATES[s]}</p></header>${tiles}${list}`, ""];
 }
 function weatherView() {
   const t = Math.max(todayIndex(), 0), rows = DAYS.map((d, i) => [i, wxFor(i)]).filter(([i, w]) => w && i >= Math.min(t, LEN - 1));
@@ -523,9 +673,9 @@ function weatherView() {
   const lo = Math.min(...rows.map(r => r[1].lo)) - 3, hi = Math.max(...rows.map(r => r[1].hi)) + 3, span = hi - lo;
   const col = v => v < 45 ? "#4aa3df" : v < 60 ? "#6cb7a8" : v < 75 ? "#f2b33d" : "#e8663a";
   return `<p class="eyebrow">Each stop's forecast</p><h1>Weather</h1>
-  <section class="card" style="padding:8px 10px">${rows.map(([i, w]) => `<div class="wrow ${i === todayIndex() ? "today" : ""}"><span><b class="small">${fmt(i, { weekday: "short" })} ${dayDate(i).getUTCDate()}</b><br><span class="muted small">${STOPS[stopOf(i)][1]}</span></span>
+  <section class="card" style="padding:8px 10px">${rows.map(([i, w]) => `<div class="wr ${i === todayIndex() ? "today" : ""}"><span class="th" style="background-image:url(${art(stopOf(i))})"></span><span class="nm"><b>${dayTag(i)}</b><br><span class="muted small">${STOPS[stopOf(i)][1]}</span></span>
     <span aria-label="${wxKind(w.code)[0]}">${wxKind(w.code)[1]} <span class="muted small">${w.rain != null ? w.rain + "%" : ""}</span></span>
-    <span class="muted small" style="text-align:right">${w.lo}°</span><span class="bar"><i style="left:${(w.lo - lo) / span * 100}%;width:${(w.hi - w.lo) / span * 100}%;background:linear-gradient(90deg,${col(w.lo)},${col(w.hi)})"></i></span><b class="small">${w.hi}°</b></div>`).join("")}</section>
+    <span class="muted small" style="text-align:right">${w.lo}°</span><span class="bar"><i style="left:${(w.lo - lo) / span * 100}%;width:${(w.hi - w.lo) / span * 100}%;background:linear-gradient(90deg,${col(w.lo)},${col(w.hi)})"></i></span><b>${w.hi}°</b></div>`).join("")}</section>
   <p class="muted small" style="margin:12px 4px">${asOf()} · °F · Days past the 16-day forecast aren't shown.</p>`;
 }
 function tipsView() {
@@ -534,7 +684,7 @@ function tipsView() {
   <div class="seg" role="group" aria-label="Country">${Object.entries(TIPS).map(([k, v]) => `<button aria-pressed="${k === state.tipC}" data-tip-c="${k}">${v.name}</button>`).join("")}</div>
   <section class="card"><div class="between" style="align-items:center"><span>Travelers</span><div class="row"><button class="round" aria-label="Fewer travelers" data-tip-n="-1">−</button><b style="min-width:24px;text-align:center">${n}</b><button class="round" aria-label="More travelers" data-tip-n="1">+</button></div></div></section>
   <section class="card">${d.rows.map(r => typeof r[1] === "number" ? `<div class="trow"><div><b>${r[0]}</b><div class="muted small">US$${r[1]} × ${n} ${r[3] ? "bags" : "travelers"}</div></div><b>US$${r[1] * n}${r[2] || ""}</b></div>`
-    : `<div class="trow"><div><b>${r[0]}</b><div class="muted small">of the group bill</div></div><b>${r[1]}</b></div>`).join("")}</section>
+    : `<div class="trow"><div><b>${r[0]}</b><div class="muted small">${r[2] || "of the group bill"}</div></div><b>${r[1]}</b></div>`).join("")}</section>
   <p class="muted small" style="margin:12px 4px">Amounts are placeholders until the gratuity list arrives.</p>`;
 }
 const TABS = [["today","Today"],["map","Map"],["hikes","Hikes"],["sights","Sights"],["weather","Weather"],["tips","Tips"]];
@@ -545,7 +695,8 @@ function render() {
   const duo = duoPose(), book = duo === "book", wide = !duo && matchMedia("(min-width:760px)").matches;
   if (wide && state.tab === "map") state.tab = "today";
   const main = document.getElementById("main"), s = stopOf(state.day);
-  document.documentElement.dataset.look = state.tab === "hikes" ? "explora" : (state.tab === "today" || (book && ["weather", "tips"].includes(state.tab))) && s >= 0 ? LOOKS[s][0] : "";
+  const ls = { map: state.stop, sights: state.sightStop }[state.tab] ?? s;
+  document.documentElement.dataset.look = state.tab === "hikes" ? "explora" : ls >= 0 ? LOOKS[ls][0] : "";
   const offline = navigator.onLine ? "" : `<p class="offline show">Offline. Showing saved trip and forecast.</p>`, i = state.day;
   let left = wide ? mapView() : "", right;
   if (book) [left, right] = { today: () => [cover(i), `${bigWidget(i) ? `<div class="glance">${bigWidget(i)}</div>` : ""}${details(i)}`], map: () => [mapArt(), stopCard()], hikes: () => hikePages(true), sights: () => sightPages(true), weather: () => [cover(i), weatherView()], tips: () => [cover(i), tipsView()] }[state.tab]();
@@ -561,6 +712,9 @@ document.addEventListener("click", e => {
   const d = b.dataset;
   if (d.tab) { if (d.lodge) state.lodge = d.lodge; state.tab = d.tab; history.replaceState(null, "", "#" + d.tab); scrollTo(0, 0); }
   else if (d.day) { state.day = clampDay(+d.day); const s = stopOf(state.day); if (s >= 0) state.stop = s; }
+  else if (d.open) { state.day = +d.open; state.tab = "today"; scrollTo(0, 0); }
+  else if (d.pick) togglePick(+d.on, d.pick);
+  else if (d.seeHike) { state.tab = "hikes"; state.lodge = "v"; state.hikeF = "all"; state.hike = d.seeHike; }
   else if (d.stop) { state.stop = +d.stop; const first = DAYS.findIndex(x => x[0] === state.stop); if (matchMedia("(min-width:760px)").matches) state.day = first; }
   else if (d.goSights) { state.sightStop = +d.goSights; state.tab = "sights"; scrollTo(0, 0); }
   else if (d.sightStop) state.sightStop = +d.sightStop;
@@ -573,9 +727,19 @@ document.addEventListener("click", e => {
   else return;
   const pages = ["side", "main"].map(k => document.getElementById(k)), was = pages.map(p => p.scrollTop);
   render();
-  if (d.hike || d.spot || d.sightStop) pages.forEach((p, k) => { if (k === 0 || d.spot) p.scrollTop = was[k]; });
+  if (d.hike || d.spot || d.sightStop || d.pick) pages.forEach((p, k) => { if (k === 0 || d.spot || d.pick) p.scrollTop = was[k]; });
   else pages.forEach(p => { p.scrollTop = 0; });
 });
+// Save the time without redrawing, so the time picker stays open
+document.addEventListener("change", e => {
+  const { time: d, name: n } = e.target.dataset; if (!d) return;
+  savePicks(d, picksFor(d).map(p => p.n === n ? { n, t: e.target.value } : p));
+  const p = picksFor(d).find(x => x.n === n);
+  document.querySelectorAll(`[data-back="${d}|${n}"]`).forEach(x => { x.innerHTML = p.t ? `Back about <b>${backAt(p)}</b>` : "Ask your guide for the time"; });
+});
+// Bring the widgets up to date once the picker closes
+document.addEventListener("focusout", e => { if (e.target.dataset?.time) setTimeout(() => { if (!document.activeElement?.dataset?.time) render(); }, 300); });
+setInterval(() => document.querySelectorAll("[data-at]").forEach(x => { const [d, v] = x.dataset.at.split("|"); x.textContent = timeLeft(+d, v); }), 30000);
 addEventListener("online", () => { render(); loadWeather(); });
 addEventListener("offline", render);
 matchMedia("(min-width:760px)").addEventListener("change", render);
