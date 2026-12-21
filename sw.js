@@ -1,7 +1,8 @@
 // Keeps the app working with no signal: the app files come from the cache,
 // and the last weather reply is kept for when there is no network.
-const CACHE = "trip-v4";
-const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png"];
+const CACHE = "trip-v5";
+const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png",
+  ...["lima", "valley", "picchu", "cusco", "lapaz", "uyuni", "perdiz", "atacama", "santiago"].map(n => `art/${n}.svg`)];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
@@ -17,7 +18,7 @@ self.addEventListener("fetch", e => {
   if (url.origin === location.origin) {
     // App files: cache first, refresh the cache in the background.
     e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(hit => {
-      const net = fetch(e.request).then(r => { if (r.ok) caches.open(CACHE).then(c => c.put(e.request, r.clone())); return r; }).catch(() => hit);
+      const net = fetch(e.request).then(r => { if (r.ok) { const copy = r.clone(); caches.open(CACHE).then(c => c.put(e.request, copy)); } return r; }).catch(() => hit);
       return hit || net;
     }));
   } else if (url.hostname === "api.open-meteo.com") {
