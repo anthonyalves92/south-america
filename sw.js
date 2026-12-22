@@ -1,6 +1,6 @@
 // Keeps the app working with no signal: the app files come from the cache,
 // and the last weather reply is kept for when there is no network.
-const CACHE = "trip-v7";
+const CACHE = "trip-v8";
 const FILES = ["./", "index.html", "manifest.webmanifest", "icon.svg", "icon-180.png", "icon-512.png",
   ...["lima", "valley", "picchu", "cusco", "lapaz", "uyuni", "perdiz", "atacama", "santiago"].map(n => `art/${n}.svg`)];
 

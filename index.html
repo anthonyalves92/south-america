@@ -69,7 +69,7 @@ ul.plan li{margin:3px 0}
 .seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .trow{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .trow:first-child{border-top:0}
-nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
+nav.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(6,1fr);background:color-mix(in srgb,var(--bg) 97%,transparent);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--line);padding:6px 4px calc(env(safe-area-inset-bottom) + 6px);z-index:5}
 nav.tabs button{border:0;background:none;display:grid;justify-items:center;gap:2px;font-size:11px;color:var(--gray);padding:4px 0}
 nav.tabs button[aria-current=page]{color:var(--mag)}
 nav.tabs svg{width:26px;height:26px}
@@ -213,9 +213,35 @@ h1{font-family:var(--head);font-weight:var(--hw,700)}
 .pickday .chip{min-height:40px}
 .pickday .chip[aria-pressed=true]{background:var(--navy);color:var(--bg);border-color:var(--navy)}
 .start{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:10px;font-size:15px}
-.start input{font:600 17px/1.2 inherit;font-family:inherit;min-height:44px;min-width:118px;padding:6px 10px;border:1px solid var(--gray);border-radius:10px;background:var(--bg);color:var(--ink)}
+.start input{font-family:inherit;font-size:17px;font-weight:600;min-height:44px;min-width:118px;padding:6px 10px;border:1px solid var(--gray);border-radius:10px;background:var(--bg);color:var(--ink)}
+/* Day buttons beside every hike in the list */
+.dbs{display:flex;gap:4px;flex:none}
+.db{width:44px;height:44px;padding:0;border:1px solid var(--gray);border-radius:10px;background:var(--bg);color:var(--ink);font-size:12px;line-height:1.15;display:grid;place-content:center;text-align:center}
+.db b{display:block;font-size:15px}
+.db[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:#fff}
+.db:disabled{opacity:.35;cursor:default}
+.hh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.hh>div:first-child{min-width:0}
+.hrow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:4px 6px 4px 0}
+.hrow .hl{border:0;flex:1;min-width:0;width:auto;padding:7px 10px}
+.hrow .hl b{display:block}
+.hrow.on{background:var(--blue);box-shadow:inset 4px 0 0 var(--navy)}
+.hrow .hl[aria-pressed=true]{background:none;color:var(--ink)}
+.hrow .hl[aria-pressed=true] .muted{color:var(--gray)}
+.plan3{display:grid;gap:0;margin-top:6px}
+.plan3 button{display:flex;gap:12px;align-items:center;width:100%;min-height:44px;padding:6px 0;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-size:15px}
+.plan3 button:first-child{border-top:0}
+.plan3 b{flex:none;width:58px}
+.plan3 span:nth-child(2){flex:1;min-width:0}
+details.card summary{font-weight:700;font-size:17px;min-height:28px;cursor:pointer}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 78px);transform:translateX(-50%);max-width:min(92vw,420px);width:max-content;padding:11px 16px;border-radius:14px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:600;z-index:6;opacity:0;visibility:hidden;transition:opacity .2s}
+.toast.show{opacity:1;visibility:visible}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
 .mine{padding:12px 0;border-top:1px solid var(--line)}
 .mine:first-of-type{border-top:0}
+/* Safari shows a made-up time in an empty box. Hide it until there is a real one */
+.start input.unset:not(:focus){color:transparent}
+.start input.unset:not(:focus)::-webkit-datetime-edit{opacity:0}
 .mine h3{margin:0;font-size:20px;font-family:var(--head)}
 .w .left{font-weight:600;color:var(--mag)}
 .next{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:var(--card);border-radius:var(--r);padding:9px 14px 9px 9px;margin-top:12px;min-height:56px}
@@ -276,6 +302,7 @@ h1{font-family:var(--head);font-weight:var(--hw,700)}
   <main id="main"></main>
 </div>
 <nav class="tabs" id="tabs" aria-label="Tabs"></nav>
+<div class="toast" id="toast" role="status"></div>
 <script>
 "use strict";
 const START = Date.UTC(2026, 11, 18) / 864e5, LEN = 20;
@@ -345,15 +372,27 @@ function savePicks(d, list) { const all = store.get("picks", {}); all[d] = list;
 // One full day or two half days. A new pick makes room for itself
 function togglePick(d, n) {
   const now = picksFor(d), full = x => findHike(x)[3] === "Full-day";
-  if (now.some(p => p.n === n)) return savePicks(d, now.filter(p => p.n !== n));
-  savePicks(d, full(n) ? [{ n, t: "" }] : [...now.filter(p => !full(p.n)).slice(-1), { n, t: "" }]);
+  if (now.some(p => p.n === n)) { savePicks(d, now.filter(p => p.n !== n)); return `Removed ${n} from ${dayTag(d)}`; }
+  const next = full(n) ? [{ n, t: "" }] : [...now.filter(p => !full(p.n)).slice(-1), { n, t: "" }], out = now.filter(p => !next.some(x => x.n === p.n));
+  savePicks(d, next);
+  return `${n} picked for ${dayTag(d)}${out.length ? `, replacing ${out.map(p => p.n).join(" and ")}` : ""}`;
 }
-const dayTag = d => fmt(d, { weekday: "short", day: "numeric" }).split(" ").reverse().join(" ");
+const dayTag = d => `${fmt(d, { weekday: "short" })} ${dayDate(d).getUTCDate()}`; // Safari and Chrome order these differently
 const shut = (n, d) => n === "Huayra" && dayDate(d).getUTCDay() === 1;
-const startRow = (d, p) => `<div class="start"><label>Start <input type="time" value="${p.t}" data-time="${d}" data-name="${p.n}" aria-label="Start time for ${p.n}, ${fmt(d)}"></label><span data-back="${d}|${p.n}">${p.t ? `Back about <b>${backAt(p)}</b>` : "Ask your guide for the time"}</span></div>`;
-function pickRow(h, lodge) {
-  const days = HIKE_DAYS[lodge], on = days.filter(d => picksFor(d).some(p => p.n === h[0]));
-  return `<div class="pickday" role="group" aria-label="Pick ${h[0]} for a day"><span class="small muted">Pick for</span>${days.map(d => `<button class="chip" aria-pressed="${on.includes(d)}" data-pick="${h[0]}" data-on="${d}" ${shut(h[0], d) ? "disabled" : ""}>${on.includes(d) ? "✓ " : ""}${dayTag(d)}</button>`).join("")}</div>${on.map(d => startRow(d, picksFor(d).find(p => p.n === h[0]))).join("")}`;
+const startRow = (d, p) => `<div class="start"><label>Start <input type="time" class="${p.t ? "" : "unset"}" value="${p.t}" data-time="${d}" data-name="${p.n}" aria-label="Start time for ${p.n}, ${fmt(d)}"></label><span data-back="${d}|${p.n}">${p.t ? `Back about <b>${backAt(p)}</b>` : "Ask your guide for the time"}</span></div>`;
+// One button for each day this lodge has free, shown beside every hike
+function dayButtons(h, lodge) {
+  return `<div class="dbs" role="group" aria-label="Pick ${h[0]} for a day">${HIKE_DAYS[lodge].map(d => { const on = picksFor(d).some(p => p.n === h[0]);
+    return `<button class="db" aria-pressed="${on}" aria-label="${on ? "Remove" : "Pick"} ${h[0]}, ${fmt(d)}" data-pick="${h[0]}" data-on="${d}" ${h[12] || shut(h[0], d) ? "disabled" : ""}>${fmt(d, { weekday: "short" })}<b>${on ? "✓" : dayDate(d).getUTCDate()}</b></button>`; }).join("")}</div>`;
+}
+const startRows = (h, lodge) => HIKE_DAYS[lodge].flatMap(d => picksFor(d).filter(p => p.n === h[0]).map(p => `<div class="small muted" style="margin-top:8px">${fmt(d)}</div>${startRow(d, p)}`)).join("");
+// What you've picked so far, day by day. Tapping a day opens it
+const planCard = lodge => `<section class="card"><h2>Your picks</h2><div class="plan3">${HIKE_DAYS[lodge].map(d => { const l = picksFor(d);
+  return `<button data-open="${d}"><b>${dayTag(d)}</b><span class="${l.length ? "" : "muted"}">${l.length ? l.map(p => p.n + (p.t ? `, ${clock(mins(p.t))}` : "")).join(" + ") : "Nothing picked"}</span><span aria-hidden="true">›</span></button>`; }).join("")}</div></section>`;
+let toastTimer;
+function toast(text) {
+  const el = document.getElementById("toast"); el.textContent = text; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("show"), 4000);
 }
 function myHikes(d, title) {
   const list = [...picksFor(d)].sort((a, b) => (a.t || "99").localeCompare(b.t || "99")), [a, b] = list;
@@ -369,8 +408,8 @@ const GLANCE = [
   ["Newark group lands","10:15 PM","Then about 1 hr to Hotel B"],
   ["Pickup tomorrow","7:15 AM","55–85 min to Lima airport"],
   ["Takeoff","10:45 AM","LA2075 to Cusco"],
-  ["Today","Pick a hike","23 in the Hikes tab. Take waterproofs"],
-  ["Today","Pick a hike","23 in the Hikes tab. Take waterproofs"],
+  ["Today","Pick a hike","Choose in the Hikes tab. Take waterproofs"],
+  ["Today","Pick a hike","Choose in the Hikes tab. Take waterproofs"],
   ["Today","Guided hike","Take waterproofs"],
   ["Train up","2 hrs","Brunch on board, then the bus"],
   ["Train leaves","5:50 PM","Dinner on board. Poroy at 9:16 PM"],
@@ -381,7 +420,7 @@ const GLANCE = [
   ["Tonight","New Year's Eve","Ask if the hotel buffet is on"],
   ["Drive","7 hrs","By 4×4, picnic lunch on the way"],
   ["Drive","7 hrs","By 4×4, past Laguna Colorada"],
-  ["Today","Guided hike","15 in the Hikes tab"],
+  ["Today","Guided hike","Choose in the Hikes tab"],
   ["Today","Horseback ride","Lari and Selenita are the easy ones"],
   ["Fly home","10:45 PM","UA846. Quito group at 7:25 PM"],
   ["Today","Home","Land in Houston first"]
@@ -396,7 +435,7 @@ const LINES = {
 };
 const PICKS = { 3:["v","Pick one for tomorrow",["Ollantaytambo","Moray","Racchi"]], 4:["v","Good first hikes",["Ollantaytambo","Moray","Racchi"]], 5:["v","Hikes with history",["Moray","Kaytucha","Senderito de Pisaq"]], 6:["v","Hikes with history",["Maras Plateau","Senderito de Pisaq","Wata"]], 15:["a","Pick one for tomorrow",["Caravaneros","Camino del agua","Tambores"]], 16:["a","Good hikes to pick",["Caravaneros","Camino del agua","Tambores"]] };
 // Explora hikes, from explora.com on Dec 21. The history level and what to wear are ours, from each description and altitude.
-// [name, what it is, difficulty, length, miles, hours, climb ft, top ft, also wear or bring, history, what's there, page]
+// [name, what it is, difficulty, length, miles, hours, climb ft, top ft, also wear or bring, history, what's there, page, why you can't pick it]
 const HIKES = {
   v:{name:"Sacred Valley",when:"Dec 22–24",wear:"Sun hat and a wool cap · T-shirt and thermal layer · fleece · waterproof jacket and trousers · warm jacket · hiking trousers and shoes · long socks · windproof gloves · sunglasses, sunscreen, neck cover · 20 L pack. The lodge lends trekking poles and gives you a water bottle.",note:"It's the rainy season, so take waterproofs every day.",list:[
     ["Ollantaytambo","Through the living Inca town, then up the terraces to the ceremonial center.","Easy","Half-day","2.9","4 h 25","581","9,465","Shoes with grip for wet stone steps","High","Inca town, fortress terraces, ceremonial center","ollantaytambo"],
@@ -413,6 +452,7 @@ const HIKES = {
     ["Huertos de Yucay","Crop fields and terraces where Inca rulers once lived.","Easy","Half-day","2.9","3 h","735","10,010","Shoes that can get muddy","Some","Inca terraces in Yucay","huertos-de-yucay"],
     ["Machu Kolka","A short, steep climb through crops to an old Inca storehouse.","Easy","Half-day","2.9","2 h 30","774","12,904","Warm jacket for the top","Some","Inca storehouse","machu-kolka"],
     ["Salineras","From colonial Maras down through potato fields to the salt mines. Not for fear of heights.","Moderate","Half-day","4.1","3 h 40","531","11,060","Shoes with good grip; sunglasses for the glare","Some","Colonial Maras, old salt mines","salineras"],
+    ["Silvayoc","A short walk on your own to ancient sites on the lodge's land.","Easy","Half-day","1.1","1 h","99","9,642","Shoes that can get muddy","Some","Pre-Inca and later sites","silvayoc"],
     ["Racchi","Orchards and villages with wide valley views. Explora calls it good for getting used to the altitude.","Easy","Half-day","3.8","3 h 30","207","12,247","Sun hat; windproof layer","Little","Village life, no ruins listed","racchi"],
     ["Yanahuara","A stream through 200-year-old native forest, then a hummingbird reserve.","Easy","Half-day","1.6","2 h","801","11,014","Rain jacket; shoes for mud","None","Nature","yanahuara"],
     ["Arin","Along an irrigation channel past crops and eucalyptus. Not for fear of heights.","Easy","Half-day","2.3","3 h 50","1,089","10,673","Shoes with good grip on narrow paths","None","Farmland and views","arin"],
@@ -421,9 +461,12 @@ const HIKES = {
     ["5 Lagunas","Over a pass with snow-peak views, then down past lagoons and alpacas.","Moderate","Full-day","5.9","7 h","1,417","14,295","All four layers, hat and gloves","None","Nature","5-lagunas"],
     ["Lloclla","Gentle old shepherd tracks between high lagoons.","Moderate","Full-day","6.6","5 h","1,417","14,423","All four layers, hat and gloves","None","Nature, shepherd country","lloclla"],
     ["Parcco","A mountain edge with lagoons and folded rock.","Advanced","Half-day","2.5","4 h 30","902","14,849","All four layers, hat and gloves","None","Nature","parcco"],
-    ["Tastayoc","Remote grassland and turquoise lagoons. The highest hike here.","Advanced","Full-day","7.7","9 h 30","2,927","15,377","All four layers, hat and gloves","None","Nature","tastayoc"]
+    ["Tastayoc","Remote grassland and turquoise lagoons. The highest hike here.","Advanced","Full-day","7.7","9 h 30","2,927","15,377","All four layers, hat and gloves","None","Nature","tastayoc"],
+    ["La Capilla","On your own up to the hillside chapel behind the lodge, with valley views.","Easy","Half-day","2.1","1 h 30","469","9,672","Shoes with grip; sun hat","Little","Hillside chapel","la-capilla"],
+    ["Urquillos","On your own along the irrigation channels to the village next door.","Easy","Half-day","1.3","1 h","236","9,682","Shoes that can get muddy","None","Village life","urquillos"],
+    ["Pitusiray","A very long, steep climb with some rock climbing near the top.","Expert","Full-day","10.1","13 h 40","5,748","16,444","Every layer you have, warm hat and gloves, trekking poles","None","Nature","pitusiray","Explora says this one isn't running now."]
   ]},
-  a:{name:"Atacama",when:"Jan 3",wear:"Sun hat · T-shirt and thermal layer · fleece · warm jacket · waterproof jacket · hiking trousers and shoes · long socks · windproof gloves · sunglasses, sunscreen, neck cover · 25 L pack and water. The lodge lends trekking poles, plus helmets and gaiters for riding.",note:"Dry and sunny by day, cold after dark. Peñaliri and Cuchabrache are marked unavailable for now.",list:[
+  a:{name:"Atacama",when:"Jan 3",wear:"Sun hat · T-shirt and thermal layer · fleece · warm jacket · waterproof jacket · hiking trousers and shoes · long socks · windproof gloves · sunglasses, sunscreen, neck cover · 25 L pack and water. The lodge lends trekking poles, plus helmets and gaiters for riding.",note:"Dry and sunny by day, cold after dark. Talk to your guide about the altitude before picking a climb over 14,000 ft.",list:[
     ["Camino del agua","A huge river canyon with a lot of petroglyphs. Most of it is walked in water.","Easy","Half-day","2.4","2 h","—","—","Two pairs of shoes, one to get wet; shorts","Some","Petroglyphs, caravan shelter","camino-del-agua"],
     ["Caravaneros","Old caravan trails across the desert to the canyons, with views all around.","Easy","Half-day","3.2","2 h","522","—","Sun hat and neck cover; no shade","Some","Old caravan trails","caravaneros"],
     ["Ronque","Big cacti and ruins, lunch at the Puritama hot springs, then a river canyon.","Moderate","Full-day","5.8","5 h","528","12,241","Swimsuit and sandals; warm layer","Some","Ruins at Quebrada Jorquencal","ronque"],
@@ -438,7 +481,17 @@ const HIKES = {
     ["Punta del Inca","A canyon of giant cacti, crossing the river several times past waterfalls.","Moderate","Half-day","2.3","2 h 40","275","10,512","Shoes that can get wet; spare socks","None","Nature","punta-del-inca"],
     ["Puritama","Up past giant cacti, along the river, then the hot springs.","Moderate","Half-day","3.2","4 h 25","1,073","11,608","Swimsuit and sandals","None","Nature","puritama"],
     ["Cornisas","Along the edge of the Salt Mountains, then across the Mars Valley dunes.","Moderate","Half-day","5.0","3 h","735","8,889","Sun hat, neck cover and sunglasses","None","Nature","cornisas-2"],
-    ["Volcán Blanco","A creek walk to a warm river near the Tatio geysers.","Moderate","Full-day","4.3","7 h 15","682","14,367","All four layers, hat and gloves","None","Nature, geysers","rio-blanco"]
+    ["Volcán Blanco","A creek walk to a warm river near the Tatio geysers.","Moderate","Full-day","4.3","7 h 15","682","14,367","All four layers, hat and gloves","None","Nature, geysers","rio-blanco"],
+    ["Kimal","A steep climb to the summit of a peak from local legend, over the salt flat.","Moderate","Full-day","3.8","11 h 20","2,280","13,996","Every layer you have, warm hat and gloves, trekking poles","Little","Atacameño legend","kimal"],
+    ["Toco","A steep climb with views into Bolivia and Argentina. Explora's first step into high mountains.","Moderate","Half-day","2.7","5 h 30","1,073","18,406","Every layer you have, warm hat and gloves, trekking poles","None","Nature","toco"],
+    ["Láscar","Up an active volcano on soft ground, after a two-hour drive.","Moderate","Full-day","3.3","8 h 30","1,949","18,346","Every layer you have, warm hat and gloves, trekking poles","None","Nature","lascar"],
+    ["Soquete","Past mud geysers and green valleys to a needle-shaped summit.","Advanced","Full-day","5.2","5 h","2,896","17,600","Every layer you have, warm hat and gloves, trekking poles","None","Nature","soquete"],
+    ["Corona","A hard climb over crags and loose sand, with volcano views.","Advanced","Full-day","3.2","6 h 30","2,522","17,259","Every layer you have, warm hat and gloves, trekking poles","None","Nature","corona"],
+    ["Sairecabur","Loose rock and an old sulfur mine on the way to Explora's highest point.","Expert","Full-day","1.5","8 h 45","965","19,633","Every layer you have, warm hat and gloves, trekking poles","Little","Old sulfur mine","sairecabur"],
+    ["Colorado","An ever steeper climb over loose rock, then down a scree slope.","Expert","Full-day","3.6","8 h 30","3,064","18,958","Every layer you have, warm hat and gloves, trekking poles","None","Nature","colorado"],
+    ["Licancabur","A two-day volcano climb from a camp in Bolivia.","Expert","Full-day","4.9","14 h 10","4,259","19,409","Every layer you have, warm hat and gloves, trekking poles","Some","Old Inca ruins on the way down","licancabur","Needs a 7-night stay and 60 days' notice."],
+    ["Peñaliri","A wetland and creek walk with lunch in an abandoned village.","Moderate","Full-day","9.9","8 h 10","896","13,163","All four layers","Some","Andean terraces, abandoned village","penaliri","Explora says this one isn't running now."],
+    ["Cuchabrache","Up into the Salt Mountains past petroglyphs.","Moderate","Half-day","4.8","3 h 40","1,142","8,835","Sun hat; shoes with grip","Some","Petroglyphs","cuchabrache","Explora says this one isn't running now."]
   ]}
 };
 const SIGHTS = [
@@ -616,11 +669,13 @@ function hikePages(split) {
   const head = `<p class="eyebrow">${L.when} · ${list.length} of ${L.list.length} hikes</p><h1>Hikes</h1>
   <div class="seg" style="grid-template-columns:repeat(2,1fr);margin-bottom:12px" role="group" aria-label="Lodge">${Object.entries(HIKES).map(([k, v]) => `<button aria-pressed="${k === state.lodge}" data-lodge="${k}">${v.name}</button>`).join("")}</div>
   <div class="chips" role="group" aria-label="Show">${Object.entries(F).map(([k, v]) => `<button class="chip" aria-pressed="${k === state.hikeF}" data-hike-f="${k}">${v[0]}</button>`).join("")}</div>`;
-  const gear = `<section class="card"><h2>Wear on every hike</h2><p class="small" style="margin:6px 0 0">${L.wear}</p><p class="flag">${L.note}</p></section>`;
-  if (!split) return [head + gear + `<section class="card">${list.map(h => `<article class="hike"><div class="between"><h3>${h[0]}</h3><b class="small">${h[2]}</b></div><p>${h[1]}</p>${hikeFacts(h)}${pickRow(h, state.lodge)}</article>`).join("")}</section>` + hikeNote, ""];
+  const sub = h => `${h[2]} · ${h[4]} mi · ${h[5]}`, off = h => h[12] ? `<p class="flag" style="margin-top:6px">${h[12]}</p>` : "";
+  const wear = `<p class="small" style="margin:6px 0 0">${L.wear}</p><p class="flag">${L.note}</p>`;
+  if (!split) return [head + planCard(state.lodge) + `<details class="card"><summary>Wear on every hike</summary>${wear}</details>
+  <section class="card">${list.map(h => `<article class="hike" data-h="${h[0]}"><div class="hh"><div><h3>${h[0]}</h3><div class="muted small">${sub(h)}</div></div>${dayButtons(h, state.lodge)}</div>${off(h)}${startRows(h, state.lodge)}<p>${h[1]}</p>${hikeFacts(h)}</article>`).join("")}</section>` + hikeNote, ""];
   const on = list.find(h => h[0] === state.hike) || list[0];
-  return [head + list.map(h => `<button class="hl" aria-pressed="${h === on}" data-hike="${h[0]}"><span class="between"><b>${h[0]}</b><span class="muted small">${HIKE_DAYS[state.lodge].filter(d => picksFor(d).some(p => p.n === h[0])).map(d => `✓ ${dayTag(d)} · `).join("")}${h[2]} · ${h[4]} mi</span></span></button>`).join(""),
-    `<section class="card"><div class="between"><h2 style="font-size:24px">${on[0]}</h2><b class="small">${on[2]}</b></div><p>${on[1]}</p>${pickRow(on, state.lodge)}${hikeFacts(on)}</section>${gear}${hikeNote}`];
+  return [head + list.map(h => `<div class="hrow ${h === on ? "on" : ""}"><button class="hl" aria-pressed="${h === on}" data-hike="${h[0]}"><b>${h[0]}</b><span class="muted small">${h[12] ? "Can't be picked" : sub(h)}</span></button>${dayButtons(h, state.lodge)}</div>`).join(""),
+    `<section class="card"><div class="hh"><div><h2 style="font-size:24px">${on[0]}</h2><div class="muted small">${on[2]}</div></div>${dayButtons(on, state.lodge)}</div>${off(on)}${startRows(on, state.lodge)}<p>${on[1]}</p>${hikeFacts(on)}</section>${planCard(state.lodge)}<section class="card"><h2>Wear on every hike</h2>${wear}</section>${hikeNote}`];
 }
 // The cover: picture, route, day buttons and the two small widgets
 function cover(i, big = "") {
@@ -707,14 +762,16 @@ function render() {
   document.getElementById("tabs").innerHTML = TABS.filter(([k]) => !(wide && k === "map")).map(([k, l]) => `<button data-tab="${k}" ${k === state.tab ? 'aria-current="page"' : ""}>${svg(k, 26)}${l}</button>`).join("");
   document.getElementById("tabs").style.gridTemplateColumns = `repeat(${wide ? 5 : 6},1fr)`;
 }
+// Safari refuses more than 100 of these in 10 seconds. A tap must still work then
+function setHash(tab) { try { if (location.hash !== "#" + tab) history.replaceState(null, "", "#" + tab); } catch { /* the address is only a convenience */ } }
 document.addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b || b.disabled) return;
-  const d = b.dataset;
-  if (d.tab) { if (d.lodge) state.lodge = d.lodge; state.tab = d.tab; history.replaceState(null, "", "#" + d.tab); scrollTo(0, 0); }
+  const d = b.dataset, y = b.getBoundingClientRect().top;
+  if (d.tab) { if (d.lodge) state.lodge = d.lodge; state.tab = d.tab; setHash(d.tab); scrollTo(0, 0); }
   else if (d.day) { state.day = clampDay(+d.day); const s = stopOf(state.day); if (s >= 0) state.stop = s; }
   else if (d.open) { state.day = +d.open; state.tab = "today"; scrollTo(0, 0); }
-  else if (d.pick) togglePick(+d.on, d.pick);
-  else if (d.seeHike) { state.tab = "hikes"; state.lodge = "v"; state.hikeF = "all"; state.hike = d.seeHike; }
+  else if (d.pick) { const had = picksFor(+d.on).some(p => p.n === d.pick); if (!had && state.tab === "hikes") state.hike = d.pick; toast(togglePick(+d.on, d.pick)); }
+  else if (d.seeHike) { state.tab = "hikes"; state.lodge = "v"; state.hikeF = "all"; state.hike = d.seeHike; scrollTo(0, 0); }
   else if (d.stop) { state.stop = +d.stop; const first = DAYS.findIndex(x => x[0] === state.stop); if (matchMedia("(min-width:760px)").matches) state.day = first; }
   else if (d.goSights) { state.sightStop = +d.goSights; state.tab = "sights"; scrollTo(0, 0); }
   else if (d.sightStop) state.sightStop = +d.sightStop;
@@ -729,10 +786,14 @@ document.addEventListener("click", e => {
   render();
   if (d.hike || d.spot || d.sightStop || d.pick) pages.forEach((p, k) => { if (k === 0 || d.spot || d.pick) p.scrollTop = was[k]; });
   else pages.forEach(p => { p.scrollTop = 0; });
+  // Keep the button you tapped where it was, even if a start time appeared above it
+  if (d.pick) { const same = [...document.querySelectorAll("[data-pick]")].find(x => x.dataset.pick === d.pick && x.dataset.on === d.on && x.closest("#side") === null); if (same && !document.documentElement.dataset.duo.startsWith("book")) scrollBy(0, same.getBoundingClientRect().top - y); }
+  if (d.seeHike) document.querySelector(`[data-h="${d.seeHike}"]`)?.scrollIntoView();
 });
 // Save the time without redrawing, so the time picker stays open
 document.addEventListener("change", e => {
   const { time: d, name: n } = e.target.dataset; if (!d) return;
+  e.target.classList.toggle("unset", !e.target.value);
   savePicks(d, picksFor(d).map(p => p.n === n ? { n, t: e.target.value } : p));
   const p = picksFor(d).find(x => x.n === n);
   document.querySelectorAll(`[data-back="${d}|${n}"]`).forEach(x => { x.innerHTML = p.t ? `Back about <b>${backAt(p)}</b>` : "Ask your guide for the time"; });
